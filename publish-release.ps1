@@ -42,8 +42,11 @@ try {
     $repoArgs = @()
     if ($Repo) { $repoArgs = @('--repo', $Repo) }
     $exists = $false
+    $prevPref = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
     & $gh release view $tag @repoArgs *> $null
     if ($LASTEXITCODE -eq 0) { $exists = $true }
+    $ErrorActionPreference = $prevPref
 
     if ($exists) {
         & $gh release upload $tag (Join-Path $root 'AutoGuard.exe') (Join-Path $root 'AutoGuard.exe.sha256') (Join-Path $root 'AutoGuard.zip') (Join-Path $root 'AutoGuard.zip.sha256') --clobber @repoArgs
