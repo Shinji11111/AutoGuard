@@ -1,0 +1,25 @@
+# Keep analysis usable inside Codex's project write boundary.
+advanced:
+  analysis_cache_enabled: false
+
+# These are source scans. Do not analyze live account data or bundled libraries.
+ignore:
+  - '**/__init__.py'
+  - 'tests/**'
+  - '**/*_test.py'
+  - '**/test_*.py'
+  - '**/*.pyi'
+  - '**/.venv/**'
+  - '**/venv/**'
+  - '**/site-packages/**'
+  - '**/node_modules/**'
+  - '**/__pycache__/**'
+  - '**/build/**'
+  - '**/dist/**'
+  - 'third_party/**'
+  - 'build-output/**'
+  - 'graphify-out/**'
+  - '**/data/**'
+  - '**/config.json'
+  - '**/chart.umd.min.js'
+

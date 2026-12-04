@@ -1,0 +1,37 @@
+"""Second blind holdout, written after the holdout-1 fixes. Evaluate once and report as-is."""
+from news_corpus import EURUSD, USDJPY, XAUUSD, USOIL, US500, AUDUSD, AAPL, usd  # noqa
+from news_holdout import risk_off, risk_on
+
+CORPUS = [
+    ('FXStreet', 'US Dollar retreats as Treasury yields slip ahead of CPI', '', usd(1)),
+    ('FXStreet', 'EUR/USD drops to 1.1550 after hawkish Fed comments', '', usd(-1)),
+    ('CNBC Economy', 'Fed holds rates, Powell says inflation progress has stalled', '', usd(-1, -1)),
+    ('CNBC Economy', 'ECB cuts deposit rate by 25 basis points', '', {EURUSD: -1}),
+    ('CNBC Economy', 'Powell signals openness to a December rate cut', '', usd(1, 1)),
+    ('FXStreet', 'Gold surges to fresh all-time high as dollar weakens', '', {XAUUSD: 1, EURUSD: 1, AUDUSD: 1, USDJPY: -1}),
+    ('FXStreet', 'Gold retreats from record as profit-taking sets in', '', {XAUUSD: -1}),
+    ('OilPrice', 'Oil prices tumble as OPEC+ agrees to raise output', '', {USOIL: -1}),
+    ('EIA Energy', 'Gasoline inventories draw as refinery runs climb', '', {USOIL: 1}),
+    ('OilPrice', 'Crude jumps after attack on Saudi export facility', '', {USOIL: 1, XAUUSD: 1}),
+    ('OilPrice', 'Oil falls as US-Iran talks raise hopes of a deal', '', {USOIL: -1}),
+    ('OilPrice', 'Oil market braces for volatile week', '', {}),
+    ('CNBC Markets', 'Stocks surge as trade tensions ease', '', risk_on),
+    ('CNBC Markets', 'Dow sheds 700 points as banking turmoil spreads', '', dict(risk_off)),
+    ('CNBC Markets', 'S&P 500 rises 0.8% to close at fresh record', '', {US500: 1}),
+    ('CNBC Markets', 'Futures edge lower ahead of earnings', '', {}),
+    ('CNBC Economy', 'US job openings fall short of expectations', '', usd(1)),
+    ('CNBC Economy', 'US ISM manufacturing index tops forecasts at 52.4', '', usd(-1)),
+    ('CNBC Economy', 'Eurozone GDP contracts in third quarter, worse than expected', '', {EURUSD: -1}),
+    ('FXStreet', 'Australian jobs data beats expectations, adding 45,000 positions', '', {AUDUSD: 1}),
+    ('CNBC Economy', 'New unemployment claims fall to 215,000, below the 230,000 forecast', '', usd(-1)),
+    ('CNBC Economy', 'Economists expect US inflation to cool next month', '', {}),
+    ('CNBC Economy', 'Trump announces 25% tariffs on Canadian goods', '', {US500: -1, AUDUSD: -1, USDJPY: -1, XAUUSD: 1}),
+    ('CNBC Investing', 'Apple lowers full-year guidance amid weak iPhone demand', '', {AAPL: -1}),
+    ('CNBC Investing', 'Apple earnings beat expectations as services revenue grows', '', {AAPL: 1}),
+    ('CNBC Investing', 'Apple shares slide after supplier warns of lower orders', '', {AAPL: -1}),
+    ('CNBC Investing', 'Tesla deliveries disappoint', '', {}),
+    ('CNBC Investing', 'Five dividend stocks to buy now', '', {}),
+    ('FXStreet', 'USD/JPY climbs above 152 as BoJ keeps policy unchanged', '', {USDJPY: 1}),
+    ('CNBC Economy', 'RBA keeps rates on hold but warns inflation is proving sticky', '', {AUDUSD: 1}),
+    ('CNBC Economy', 'BoJ will hike rates in December, sources say', '', {}),
+]

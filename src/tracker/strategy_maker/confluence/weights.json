@@ -1,0 +1,7 @@
+{
+  "category": {"trend": 3, "momentum": 2, "volatility": 0, "volume": 1.5, "structure": 2, "patterns": 1, "statistics": 1, "cycle": 0},
+  "regime": {"trending": {"trend": 1.6}, "ranging": {"momentum": 1.5, "trend": 0.6}, "volatile": {"patterns": 0.5}, "quiet": {"volume": 0.7}},
+  "primary_frame_weight": 2,
+  "sentiment_weight": 0.12,
+  "missing_news_confidence": 0.75
+}

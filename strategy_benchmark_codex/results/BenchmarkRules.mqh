@@ -1,0 +1,9 @@
+const int BenchHour=12;
+const int BenchMode=3;
+const int BenchAtrBars=16;
+const int BenchImpulseBars=4;
+const double BenchThreshold=1.5;
+const int BenchStopATR=2;
+const double BenchReward=1.75;
+const int BenchHold=6;
+const double BenchRisk=0.0025;

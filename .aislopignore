@@ -1,0 +1,11 @@
+third_party/
+build-output/
+graphify-out/
+**/__pycache__/
+**/*.pyc
+src/tracker/data/
+src/tracker/config.json
+src/tracker/dashboard/chart.umd.min.js
+AutoGuard.exe
+AutoGuard.ex5
+AutoGuard.zip

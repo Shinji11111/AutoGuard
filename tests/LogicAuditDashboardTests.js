@@ -1,0 +1,28 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert');
+const html=fs.readFileSync('src/tracker/dashboard/index.html','utf8');
+for(const match of html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g))new vm.Script(match[1]);
+for(const file of ['journal.js','operations.js'])new vm.Script(fs.readFileSync('src/tracker/dashboard/'+file,'utf8'));
+new vm.Script(fs.readFileSync('google_sheet/Code.gs','utf8'));
+const load=html.match(/async function load\(\)\{[^\n]+/)[0];
+const roster=html.match(/function accountRosterKey\(accounts\)\{[^\n]+/)[0];
+const visible=html.match(/function visibleAccounts\(accounts,roster\)\{[\s\S]*?\n\}/)[0];
+const a={id:'aaaaaaaaaaaaaaaaaaaaaaaa',login:123456,server:'Broker-A'},b={id:'bbbbbbbbbbbbbbbbbbbbbbbb',login:123456,server:'Broker-B'};
+const context=vm.createContext({cur:a.id,rng:'all',st:{accounts:[a,b]},A:null,loadRevision:0,seen:'',draw(){},request:null});
+vm.runInContext(roster+'\n'+visible+'\n'+load,context);
+assert.equal(vm.runInContext('visibleAccounts(st.accounts,[{login:123456,server:"Broker-B"}]).length',context),1);
+assert.equal(vm.runInContext('visibleAccounts(st.accounts,[{login:123456,server:"Broker-B"}])[0].id',context),b.id);
+(async()=>{
+  let finish;
+  context.j=url=>{context.request=url;return new Promise(resolve=>finish=resolve)};
+  const pending=vm.runInContext('load()',context);
+  assert(context.request.includes(a.id));
+  context.st.accounts=[b];context.cur=b.id;
+  finish({meta:a});await pending;
+  assert.equal(context.A,null,'late response must not revive removed account sharing another login');
+  const next=vm.runInContext('load()',context);finish({meta:b});await next;
+  assert.equal(context.A.meta.id,b.id);
+  assert(html.includes('st.live.id===cur'),'live matching requires canonical server/login identity');
+  assert(html.includes('/api/account/${a.id}'),'comparison requests require canonical identity');
+  assert(fs.readFileSync('src/tracker/dashboard/journal.js','utf8').includes('account_id:login'),'journal writes carry canonical identity');
+  console.log('PASS dashboard syntax, server-scoped selection/comparison/journal and late-response removal fence');
+})().catch(error=>{console.error(error);process.exitCode=1});

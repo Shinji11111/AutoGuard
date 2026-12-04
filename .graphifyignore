@@ -1,0 +1,20 @@
+# Exclude build artifacts, vendored third-party code, runtime data, and caches from Graphify
+build-output/
+third_party/
+graphify-out/
+**/__pycache__/
+**/*.pyc
+**/*.log
+src/tracker/data/
+src/tracker/config.json
+src/tracker/news-ca.pem
+src/tracker/dashboard/chart.umd.min.js
+src/tracker/dashboard/favicon.ico
+src/toolbox-geography.json
+AutoGuard.exe
+AutoGuard.ex5
+AutoGuard.zip
+AutoGuard.zip.sha256
+icon.ico
+src/ea/AutoGuard.ex5
+src/ea/AutoGuardPanel.ex5

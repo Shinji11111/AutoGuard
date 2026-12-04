@@ -1,0 +1,30 @@
+#p4[data-lab-view="maker"] .lab-layout {grid-template-columns:minmax(0,1fr)}
+#strategy-maker {min-width:0}
+#strategy-maker [hidden] {display:none}
+#strategy-maker fieldset {border:0;padding:0;margin:1rem 0;min-width:0}
+.maker-fields,.maker-columns {display:grid;gap:1rem}
+.maker-fields {grid-template-columns:repeat(4,minmax(0,1fr));align-items:end}
+.maker-fields label {display:grid;gap:.4rem}
+.maker-fields .ck,.maker-checks,.maker-checks .ck {display:flex;align-items:center}
+.maker-checks {gap:.65rem 1.25rem;flex-wrap:wrap}
+.maker-fields input,.maker-fields select {min-width:0;max-width:100%}
+.maker-columns {grid-template-columns:repeat(2,minmax(0,1fr))}
+#strategy-maker section {min-width:0;border-top:1px solid var(--lab-line);padding:1rem 0}
+#strategy-maker h3 {margin:.4rem 0 .8rem}
+#strategy-maker h4 {margin:.8rem 0 .25rem}
+#strategy-maker dl {display:grid;grid-template-columns:minmax(6rem,auto) 1fr;gap:.35rem 1rem;margin:.6rem 0}
+#strategy-maker dt {color:var(--lab-muted);text-transform:capitalize}
+#strategy-maker [data-backtest-results] dt {text-transform:none}
+#strategy-maker dd {margin:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#strategy-maker ul {padding-left:1.25rem}
+#strategy-maker li {margin:.2rem 0}
+.maker-gauge {position:relative;background:var(--lab-line);height:4px;margin:1rem 4px .4rem}
+.maker-gauge::before,.maker-gauge i {content:"";position:absolute;top:-3px;height:10px;width:1px;left:50%;background:var(--lab-muted)}
+.maker-gauge i {left:var(--bias-position);width:6px;margin-left:-3px;border-radius:2px;background:var(--acc)}
+.maker-scale {display:flex;justify-content:space-between;color:var(--lab-muted);font-size:11px}
+#strategy-maker pre {white-space:pre-wrap;overflow-wrap:anywhere;max-height:32rem;overflow:auto}
+#strategy-maker details {margin:.8rem 0}
+#strategy-maker summary {cursor:pointer}
+.maker-chart {height:150px}
+@media(max-width:850px){.maker-fields {grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.maker-columns,.maker-fields {grid-template-columns:minmax(0,1fr)}}

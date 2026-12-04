@@ -1,0 +1,47 @@
+AUTOGUARD SETUP ON ANOTHER WINDOWS PC
+
+Extract AutoGuard.zip, then run AutoGuard.exe from the extracted folder.
+For this update, close the old AutoGuard and its associated MT5 on that PC
+before replacing the files. Preserve its local settings and trade data.
+After opening through AutoGuard.exe, verify MT5 Experts reports
+"AutoGuard 4.79 loaded". A copied ZIP alone does not update an already running EA.
+26 October chart/sidebar fix: this ZIP supersedes the earlier sidebar-only ZIP.
+Replace the old AutoGuard.exe AND AutoGuard.ex5 with this package's copies,
+then run AutoGuard.exe to install the matching EA. Chart overlays and labels
+now update in place without repeated delete/recreate or alignment changes.
+Decorative animation is off by default; real quotes and graphs still update.
+Temporary chart-data gaps retain the panel with entries disabled until fresh
+data returns. Keep native Market Watch docked on the left of MT5; floating or
+right-docked panes are not automatically moved. The panel no longer repeatedly
+toggles that pane while waiting. Slower WebView startup shows native controls
+until the full sidebar is ready. This presentation fix needs no tracker restart.
+After a qualifying $15.70 net win, the second risk aims for $7.85. If the broker
+minimum lot risks $12.76, that minimum is allowed only within the FULL $15.70
+net win, chosen risk and 1% balance ceilings. No larger lot gets this exception.
+Install MetaTrader 5, a supported 64-bit Python with Python on PATH, and Microsoft
+Edge Evergreen WebView2 Runtime. Fonts and SDK dependencies are embedded;
+no separate font installation is needed. The launcher bundles the EA and tracker
+and can install the MetaTrader5 Python package.
+
+Choose the correct MT5 terminal in AutoGuard Settings. Complete broker login
+inside MT5. Review demo/account/coverage inputs and EA trading permissions.
+Saved copy ON does not prove broker login or READY. Opening a registered session
+opens all saved sessions, including copy OFF, preserving the saved preferences.
+See MULTI_ACCOUNT_SETUP.md for independent sessions and copying safeguards.
+
+Credentials, local settings and account data are not included in the ZIP.
+Configure your own optional news provider credentials locally. For OpenRouter:
+  python src/tracker/openrouter_key.py
+Enter the key in the hidden local prompt. It is encrypted for your Windows user.
+See NEWS_GUIDE.md for provider limits. Research never controls manual entries.
+
+Read README.txt for current entry, risk and protection behavior; AGENTS.md contains
+the governing engineering requirements. Mobile-origin trades remain untouched.
+Use tray menu > Restart tracker when a tracker-code update needs activation.
+Keep trade journals and local settings backed up separately from the package.
+
+21 October 2026 - First-loss cooldown: If today's first trade fully closes at a
+net loss including fees, AutoGuard waits one hour from its final exit before
+allowing the second entry. Broker history restores the timer across restarts.
+The sidebar shows minutes remaining. UTC reset at 08:00 PH clears the timer.
+All symbols/origins count; mobile trades remain untouched. Run AutoGuard.exe.

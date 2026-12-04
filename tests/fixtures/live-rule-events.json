@@ -1,0 +1,20 @@
+{
+  "currency_digits": 2,
+  "events": [
+    {"time": 1792627200, "kind": "snapshot", "open_ids": [], "pending_orders": 0},
+    {"time": 1792627201, "kind": "review", "balance": 10000, "risk_percent": 1,
+      "commission_per_lot": 7, "execution_allowance_per_lot": 3, "acknowledged_lots": 0.09,
+      "plan": {"direction": "BUY", "entry": 100, "sl": 90},
+      "broker": {"volume_min": 0.01, "volume_max": 100, "volume_step": 0.01,
+        "free_margin": 10000, "tick_size": 0.01, "tick_value": 1, "margin_per_lot": 100}},
+    {"time": 1792627202, "kind": "deal", "deal": {"ticket": 1, "position_id": 10, "entry": 0,
+      "type": 0, "volume": 0.09, "profit": 0, "commission": -0.315, "swap": 0, "fee": 0,
+      "price": 100, "tp": 120, "reason": 3}},
+    {"time": 1792627203, "kind": "snapshot", "open_ids": [10], "pending_orders": 0},
+    {"time": 1792627210, "kind": "protection", "position": {"buy": true, "entry": 100,
+      "original_sl": 90, "tp": 120, "current_sl": 90, "bid": 105, "ask": 105.1, "tick": 0.01, "origin": "EA"}},
+    {"time": 1792627211, "kind": "protection", "position": {"buy": true, "entry": 100,
+      "original_sl": 90, "tp": 120, "current_sl": 97.5, "bid": 110, "ask": 110.1, "tick": 0.01, "origin": "EA"}},
+    {"time": 1792627220, "kind": "ohlc"}
+  ]
+}

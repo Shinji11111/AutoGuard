@@ -1,0 +1,525 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AutoGuard Strategy Maker research report v1.0",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "legend": {
+      "type": "string"
+    },
+    "meta": {
+      "type": "object",
+      "properties": {
+        "symbol": {
+          "type": "string"
+        },
+        "asset_class": {
+          "type": "string"
+        },
+        "generated_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "primary_timeframe": {
+          "type": "string"
+        },
+        "timeframes_used": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "enabled_categories": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "data_source": {
+          "type": "string"
+        },
+        "last_closed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "data_quality": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "requested": {
+                "type": "number"
+              },
+              "last_closed_at": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "forming_open_time": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "gap_count": {
+                "type": "number"
+              },
+              "rejected_rows": {
+                "type": "number"
+              },
+              "warning": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "count",
+              "requested",
+              "last_closed_at",
+              "forming_open_time",
+              "gap_count",
+              "rejected_rows",
+              "warning"
+            ]
+          }
+        }
+      },
+      "required": [
+        "symbol",
+        "asset_class",
+        "generated_at",
+        "primary_timeframe",
+        "timeframes_used",
+        "enabled_categories",
+        "data_source",
+        "last_closed_at",
+        "data_quality"
+      ]
+    },
+    "market_snapshot": {
+      "type": "object",
+      "properties": {
+        "price": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "atr": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "change_pct": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "volatility_percentile": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "session": {
+          "type": "string"
+        },
+        "regime": {
+          "enum": [
+            "unknown",
+            "quiet",
+            "ranging",
+            "volatile",
+            "trending"
+          ]
+        }
+      },
+      "required": [
+        "price",
+        "atr",
+        "change_pct",
+        "volatility_percentile",
+        "session",
+        "regime"
+      ]
+    },
+    "key_levels": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "price": {
+            "type": "number"
+          },
+          "type": {
+            "type": "string"
+          },
+          "strength": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "role": {
+            "enum": [
+              "support",
+              "resistance"
+            ]
+          },
+          "distance_pct": {
+            "type": "number"
+          },
+          "distance_atr": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "price",
+          "type",
+          "strength",
+          "role",
+          "distance_pct",
+          "distance_atr"
+        ]
+      }
+    },
+    "patterns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "confidence": {
+            "type": "number"
+          },
+          "signal": {
+            "type": "number"
+          },
+          "time": {
+            "type": "number"
+          },
+          "price": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "confidence",
+          "signal",
+          "time",
+          "price"
+        ]
+      }
+    },
+    "multi_timeframe": {
+      "type": "object",
+      "properties": {
+        "frames": {
+          "type": "object"
+        },
+        "alignment": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "frames",
+        "alignment"
+      ]
+    },
+    "news": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "enum": [
+            "available",
+            "unavailable"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "headline": {
+                "type": "string"
+              },
+              "source": {
+                "type": "string"
+              },
+              "timestamp": {
+                "type": "number"
+              },
+              "sentiment": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "headline",
+              "source",
+              "timestamp",
+              "sentiment"
+            ]
+          }
+        },
+        "sentiment": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "upcoming_events": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "calendar_status": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "reason",
+        "items",
+        "sentiment",
+        "upcoming_events",
+        "calendar_status"
+      ]
+    },
+    "confluence": {
+      "type": "object",
+      "properties": {
+        "overall_bias": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": -100,
+          "maximum": 100
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "category_scores": {
+          "type": "object"
+        },
+        "conflicts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "bullish_factors": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "bearish_factors": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      },
+      "required": [
+        "overall_bias",
+        "confidence",
+        "category_scores",
+        "conflicts",
+        "bullish_factors",
+        "bearish_factors"
+      ]
+    },
+    "risk_context": {
+      "type": "object",
+      "properties": {
+        "atr_stop_distances": {
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "long_invalidation": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "short_invalidation": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "long_reward_to_risk": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "short_reward_to_risk": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "volatility_size_multiplier": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "size_hint": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "atr_stop_distances",
+        "long_invalidation",
+        "short_invalidation",
+        "long_reward_to_risk",
+        "short_reward_to_risk",
+        "volatility_size_multiplier",
+        "size_hint"
+      ]
+    },
+    "limitations": {
+      "type": "object",
+      "properties": {
+        "coverage": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "unavailable_indicators": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      },
+      "required": [
+        "coverage",
+        "unavailable_indicators"
+      ]
+    },
+    "trend": {
+      "$ref": "#/$defs/readings"
+    },
+    "momentum": {
+      "$ref": "#/$defs/readings"
+    },
+    "volatility": {
+      "$ref": "#/$defs/readings"
+    },
+    "volume": {
+      "$ref": "#/$defs/readings"
+    },
+    "statistics": {
+      "$ref": "#/$defs/readings"
+    },
+    "cycle": {
+      "$ref": "#/$defs/readings"
+    },
+    "structure": {
+      "$ref": "#/$defs/readings"
+    },
+    "pattern_readings": {
+      "$ref": "#/$defs/readings"
+    }
+  },
+  "required": [
+    "schema_version",
+    "legend",
+    "meta",
+    "market_snapshot",
+    "key_levels",
+    "patterns",
+    "multi_timeframe",
+    "news",
+    "confluence",
+    "risk_context",
+    "limitations",
+    "trend",
+    "momentum",
+    "volatility",
+    "volume",
+    "statistics",
+    "cycle",
+    "structure",
+    "pattern_readings"
+  ],
+  "$defs": {
+    "readings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "timeframe": {
+            "type": "string"
+          },
+          "value": {},
+          "signal": {
+            "type": "number",
+            "minimum": -1,
+            "maximum": 1
+          },
+          "state": {
+            "enum": [
+              "bullish",
+              "bearish",
+              "neutral"
+            ]
+          },
+          "strength": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "notes": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "category",
+          "timeframe",
+          "value",
+          "signal",
+          "state",
+          "strength",
+          "notes"
+        ]
+      }
+    }
+  }
+}

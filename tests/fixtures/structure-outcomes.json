@@ -1,0 +1,9 @@
+{
+  "candles": [
+    {"time": 1000, "low": 99, "high": 102, "close": 101, "completed": true},
+    {"time": 1060, "low": 100, "high": 103, "close": 102, "completed": true},
+    {"time": 1120, "low": 98, "high": 101, "close": 98.5, "completed": true},
+    {"time": 1180, "low": 95, "high": 101, "close": 100, "completed": false}
+  ],
+  "zones": [{"low": 99, "high": 100, "support": true, "confirmed_time": 900, "source": "example confirmed support"}]
+}

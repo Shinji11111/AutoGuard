@@ -1,0 +1,28 @@
+{
+  "rule": {
+    "hour": 12,
+    "mode": "follow",
+    "atr_bars": 16,
+    "impulse_bars": 4,
+    "threshold": 1.5,
+    "stop_atr": 2,
+    "reward": 1.75,
+    "hold": 6,
+    "risk": 0.0025
+  },
+  "iterations": 1000,
+  "seed": 20261130,
+  "files": {
+    "data_loader.py": "fd6c8443afc00c4fde0d4167d521827723b36671db1beada274a8b7066d3d6f6",
+    "indicators.py": "fda828c51e5ac58f3adbbb8f474512bfbce8d24dc05bd16ad60128d1491a4af3",
+    "strategy.py": "b5c954d676e63202bd41ab518dcfaf04e8b340ca59fffe3a75e296bbfd2a6422",
+    "backtest_engine.py": "2b70d401c8ad3662099d445b3542774a2b276000a789a2f7de819b3ef5204224",
+    "develop.py": "487c152d688b60c0546e169d25efbfd847b0a0f64e0a470023faba9e6c296830",
+    "validate_oos.py": "05ddf262cf7a00787e11202b88de5b7f79408167a49efecb217a5540bb5858ee",
+    "data/manifest.json": "cc11a2cf6347bbae39d73e0139bf9de7add9ca820bded2435c694dbef37abca6",
+    "SessionBenchmark.mq5": "9a7f5b5cd2907115416cc96e1d0d1c119dc039428c0817da3227da2c65847af6",
+    "results/development.json": "b5f5f3f8cbda7497f82e6faa6bded2291f5eed3b6aec74172f0141b9ffe9bb6d",
+    "results/BenchmarkRules.mqh": "a8dc95f6b5e14c5f31c1b21928fd0105f5c37f182fc2a09c5d499a3279ed9c7a",
+    "PROTOCOL.md": "c1f5e5ee02c144ca548b01d2c37999fe382b62f8a498776e84853a2e1c00b9c6"
+  }
+}

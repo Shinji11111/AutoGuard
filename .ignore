@@ -1,0 +1,9 @@
+# Generated output and local runtime data are not project instructions.
+build-output/
+graphify-out/
+**/__pycache__/
+**/*.pyc
+**/*.log
+src/tracker/data/
+src/tracker/config.json
+AutoGuard.zip

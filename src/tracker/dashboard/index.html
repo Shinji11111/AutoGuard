@@ -1,0 +1,459 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark">
+<title>AutoGuard Tracker</title>
+<link rel="icon" type="image/x-icon" href="/favicon.ico?v=autoguard-1">
+<style>
+:root{--bg:#090c0f;--side:#0c1013;--panel:#11161b;--raise:#182028;--line:#1d262e;--line2:#2a3641;--tx:#eaf0f3;--mu:#8795a0;--dim:#5b6a75;--gain:#3fd0a1;--loss:#f26b76;--acc:#e0b054;
+--ui:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;--mono:var(--ui)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:500 13.5px/1.5 var(--ui);font-feature-settings:"tnum";-webkit-font-smoothing:antialiased}
+button,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.hide{display:none!important}.sp{flex:1}.g{color:var(--gain)}.r{color:var(--loss)}.s{color:var(--mu);font-size:12px}.mu{color:var(--mu)}
+
+/* shell */
+.app{display:grid;grid-template-columns:238px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:22px;padding:22px 16px;background:var(--side);border-right:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:11px;padding:0 6px}
+.brand svg{width:30px;height:30px;flex:none}
+.brand b{display:block;font-weight:800;font-size:16px;letter-spacing:-.01em;line-height:1.1}
+.brand span{display:block;font-size:11px;color:var(--mu);font-weight:500;margin-top:2px}
+.fl{display:block;font-size:11px;color:var(--dim);font-weight:600;margin:0 6px 6px}
+select{appearance:none;width:100%;background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238795a0' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 12px center;border:1px solid var(--line2);border-radius:9px;padding:9px 32px 9px 12px;cursor:pointer;font-weight:600;font-size:12.5px;text-overflow:ellipsis}
+select:hover{border-color:var(--dim)}
+nav{display:flex;flex-direction:column;gap:3px}
+nav button{display:flex;align-items:center;gap:11px;background:none;border:0;border-radius:8px;padding:9px 10px;color:var(--mu);cursor:pointer;text-align:left;font-weight:600}
+nav button svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+nav button:hover{color:var(--tx);background:var(--panel)}
+nav button.on{color:var(--tx);background:var(--raise)}nav button.on svg{stroke:var(--acc)}
+.pill{display:flex;align-items:flex-start;gap:9px;padding:11px 12px;border-radius:9px;font-size:12px;line-height:1.4;color:var(--mu);border:1px solid var(--line)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--loss);flex:none;margin-top:5px}
+.live{color:var(--tx)}.live .dot{background:var(--gain);animation:pulse 2.4s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(63,208,161,.5)}70%,100%{box-shadow:0 0 0 7px rgba(63,208,161,0)}}
+main{padding:24px 28px 56px;min-width:0;max-width:1480px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px;flex-wrap:wrap}
+h1{margin:0;font-weight:800;font-size:24px;letter-spacing:-.02em}
+.tools{display:flex;gap:10px;align-items:center}
+.seg{display:inline-flex;padding:3px;gap:2px;background:var(--panel);border:1px solid var(--line);border-radius:9px}
+.seg button,.chip{background:none;border:0;border-radius:6px;padding:5px 12px;color:var(--mu);cursor:pointer;font-weight:600;font-size:12.5px}
+.seg button:hover,.chip:hover{color:var(--tx)}
+.seg button.on{background:var(--raise);color:var(--tx);box-shadow:inset 0 0 0 1px var(--line2)}
+.chip{border:1px solid var(--line2);background:var(--panel);padding:6px 12px}.chip.on{border-color:var(--acc);color:var(--acc)}
+
+/* panels */
+.grid{display:grid;gap:14px;margin-bottom:14px}
+.tiles{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.two{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;min-width:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.03)}
+.panel h2{margin:0 0 14px;font-weight:700;font-size:13.5px;letter-spacing:-.005em}
+.panel h2 small{font-weight:500;font-size:12px;color:var(--mu);margin-left:8px}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}.hd h2{margin:0}
+.hd .nav{display:flex;align-items:center;gap:8px}
+.hd .nav button{width:26px;height:26px;border-radius:6px;background:var(--raise);border:1px solid var(--line2);color:var(--mu);cursor:pointer;line-height:1}
+.hd .nav button:hover{color:var(--tx)}.hd .nav b{min-width:112px;text-align:center;font-weight:700}
+
+/* live strip */
+.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:0;overflow:hidden}
+.cell{padding:14px 22px;border-left:1px solid var(--line)}.cell:first-child{border-left:0}
+.cell .l{display:block;color:var(--mu);font-size:12px;font-weight:600}
+.cell .big{display:block;font-weight:700;font-size:22px;letter-spacing:-.02em;line-height:1.25;margin-top:2px}
+.cell .s{display:block}
+.cell.solo{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:16px 22px}.cell.solo b{font-weight:700;font-size:14px}
+
+/* kpi tiles */
+.tile{display:flex;flex-direction:column;justify-content:space-between;min-height:138px;padding:16px 18px}
+.tile .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.tile .l{color:var(--mu);font-size:12px;font-weight:600}
+.tile .big{font-weight:800;font-size:30px;letter-spacing:-.03em;line-height:1;margin-top:10px}
+.tile .foot{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mu);margin-top:12px}
+.tile .foot b{font-family:var(--mono);font-weight:600;font-size:11.5px}
+.tile svg{flex:none;overflow:visible}
+.split{display:flex;gap:3px;height:6px;margin-top:14px}.split i{display:block;border-radius:3px;background:var(--gain)}.split i+i{background:var(--loss)}
+
+/* charts + calendar */
+.chart{position:relative;height:280px}.chart.sm{height:200px}
+.chart canvas{position:absolute;inset:0;width:100%!important;height:100%!important}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) 62px;gap:4px}
+.cal .h{font-size:11px;color:var(--dim);font-weight:600;text-align:center;padding-bottom:2px}
+.d{min-height:56px;border-radius:6px;padding:5px 7px;background:#0e1318;border:1px solid var(--line);font-size:10.5px;color:var(--dim);font-weight:600}
+.d.x{background:none;border-color:transparent}
+.d b{display:block;margin-top:6px;font:600 12px var(--mono);letter-spacing:-.03em}.d.g,.d.r{border-color:transparent}.d.g b{color:var(--gain)}.d.r b{color:var(--loss)}.d.g span,.d.r span{color:var(--tx);opacity:.6}
+.wk{display:flex;align-items:center;justify-content:center;font:600 12px var(--mono);letter-spacing:-.03em;border-left:1px solid var(--line)}
+
+/* insights + stats */
+.ins{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:0 36px}
+.ins p{margin:0;padding:10px 0 10px 16px;border-top:1px solid var(--line);position:relative;max-width:64ch}
+.ins p:before{content:"";position:absolute;left:0;top:17px;width:6px;height:6px;border-radius:50%;background:var(--acc)}
+dl{margin:0}.row{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:9px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0;padding-top:0}
+dt{color:var(--mu);font-weight:600}dt small{display:block;font-size:11px;color:var(--dim);font-weight:500;margin-top:1px}
+dd{margin:0;font:600 13px var(--mono);text-align:right;letter-spacing:-.02em}
+
+/* tables */
+.sc{max-height:340px;overflow:auto;margin:0 -8px;padding:0 8px;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}.sc.tall{max-height:520px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{position:sticky;top:0;background:var(--panel);color:var(--mu);font-weight:600;font-size:12px;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line2);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}tr:last-child td{border-bottom:0}
+th.n,td.n{text-align:right}td.n{font:500 12.5px var(--mono);letter-spacing:-.03em}
+tbody tr:hover{background:var(--raise)}tr.cl{cursor:pointer}
+td small{display:block;color:var(--mu);font-size:11px}
+.tag{display:inline-block;padding:1px 7px;border-radius:4px;font-size:11px;font-weight:700;background:var(--raise);color:var(--mu)}
+.tag.buy{background:rgba(63,208,161,.12);color:var(--gain)}.tag.sell{background:rgba(242,107,118,.12);color:var(--loss)}.tag.real{background:rgba(224,176,84,.14);color:var(--acc)}
+.empty{margin:6px 0;color:var(--mu);font-size:13px}
+.dup{padding:90px 20px;text-align:center;color:var(--mu);font-size:15px}.dup b{display:block;color:var(--tx);font-weight:800;font-size:18px;margin-bottom:6px}
+
+@media(max-width:1100px){.two,.three{grid-template-columns:1fr}.strip{grid-template-columns:1fr 1fr}.cell:nth-child(3){border-left:0}.cell:nth-child(n+3){border-top:1px solid var(--line)}}
+@media(max-width:860px){.app{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:12px 16px}nav{flex-direction:row}.side>div:nth-child(2){flex:1;min-width:200px}.fl{display:none}.pill{width:100%}main{padding:18px 16px}}
+@media(prefers-reduced-motion:reduce){.live .dot{animation:none}}
+
+/* AutoGuard launcher tab */
+#p3 section{margin-bottom:14px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.hd .btns{margin:0}
+.btn{background:var(--panel);border:1px solid var(--line2);border-radius:8px;padding:8px 14px;color:var(--tx);font-weight:600;cursor:pointer}
+.btn:hover{border-color:var(--dim)}.btn.pri{background:var(--gain);border-color:var(--gain);color:#06130e}.btn:disabled{opacity:.4;cursor:default}
+.stat{display:flex;align-items:flex-start;gap:14px}.stat .hl{font-weight:800;font-size:20px;letter-spacing:-.02em}.stat .dot{margin-top:9px}
+.prot{margin:12px 0 0;font-weight:600}.prot.w{color:var(--acc)}.prot.g{color:var(--gain)}.wr{color:var(--acc)}
+.cov{display:flex;gap:2px;height:30px}.cov i{flex:1;border-radius:2px}
+.covl{display:flex;justify-content:space-between;font-size:11px;color:var(--dim);margin-top:6px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;text-align:center}.days>div{display:flex;flex-direction:column;gap:4px;align-items:center}
+.dbar{width:44px;height:64px;border-radius:6px;background:#0e1318;border:1px solid var(--line);display:flex;align-items:flex-end;overflow:hidden}.dbar i{display:block;width:100%}
+.in{width:100%;background:var(--bg);border:1px solid var(--line2);border-radius:8px;padding:8px 10px;color:var(--tx);font:inherit}.in.sm{padding:4px 8px;width:200px}
+.frm{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px 16px}.frm label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mu);font-weight:600}
+.row2{display:flex;gap:8px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:8px 24px;margin-top:16px}.ck{display:flex;align-items:center;gap:10px;cursor:pointer}.ck input{accent-color:var(--gain);width:16px;height:16px}
+.msg{white-space:pre-wrap;font:12px var(--mono);color:var(--mu);margin:12px 0 0}
+.logbox{height:300px;overflow:auto;margin:0;font:12px/1.6 var(--mono);color:var(--mu);white-space:pre-wrap}
+</style><link rel="stylesheet" href="workspace.css"><link rel="stylesheet" href="studio.css?v=charcoal01"><link rel="stylesheet" href="lab-workbench.css?v=midnight01"><link rel="stylesheet" href="strategy-maker.css?v=2"><link rel="stylesheet" href="sr-suggestions.css?v=1"></head><body>
+<div class="app">
+<aside class="side">
+ <div class="brand"><svg viewBox="0 0 26 26" fill="none"><path d="M13 2.5l9 3.2v6.6c0 5.4-3.7 9.2-9 11.2-5.3-2-9-5.8-9-11.2V5.7z" stroke="#e0b054" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.5 13.5l3 3 6-6.5" stroke="#e0b054" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>AutoGuard</b><span>Trade tracker</span></div></div>
+ <div><label class="fl" for="acc">Account</label><select id="acc"><option>Checking accounts…</option></select></div>
+ <nav aria-label="Workspace"><button id="tab1" class="on" aria-current="page"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Dashboard</button>
+ <button id="tab2"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>Accounts</button><button id="tab3"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.2 7.7-8 9-4.8-1.3-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>AutoGuard</button></nav>
+ <span class="sp"></span>
+ <span class="pill" id="st" role="status"><span class="dot"></span><span>Checking MT5 connection…</span></span>
+</aside>
+<main>
+ <div class="bar"><canvas class="studio-network" aria-hidden="true"></canvas><h1 id="ttl">Overview</h1><div class="bar-actions"><div class="tools"><button id="cent" class="chip hide">Show in dollars</button><div class="seg" id="rg" role="group" aria-label="Performance period"></div></div></div></div>
+ <div id="p1">
+  <section class="panel strip grid" id="live"></section>
+  <div class="grid performance-grid">
+   <section class="panel performance-panel"><div class="hd"><h2>Performance curve<small>Closed-trade net P/L</small></h2><span class="chart-legend"><i></i><span id="performance-period">All time</span></span></div><div class="performance-summary"><b id="performance-total">—</b><span id="performance-detail">Waiting for account data</span></div><div class="chart"><canvas id="c1"></canvas></div><div class="chart-caption"><span id="performance-currency">Net P/L</span><span>Hover or use arrow keys</span></div></section>
+   <section class="panel outcomes-panel" aria-labelledby="outcomes-title">
+    <div class="hd"><h2 id="outcomes-title">Trade outcomes<small>Closed trades</small></h2></div>
+    <div class="outcomes-body">
+     <div class="outcome-ring"><strong id="outcome-rate">—</strong><span>Win rate</span></div>
+     <dl class="outcome-counts">
+      <div><dt>Wins</dt><dd id="outcome-wins">—</dd></div>
+      <div><dt>Losses</dt><dd id="outcome-losses">—</dd></div>
+      <div><dt>Breakeven</dt><dd id="outcome-be">—</dd></div>
+     </dl>
+    </div>
+   </section>
+   <section class="panel"><div class="hd"><h2>Profit calendar</h2><div class="nav"><button onclick="calGo(-1)" aria-label="Previous month">‹</button><b id="calm"></b><button onclick="calGo(1)" aria-label="Next month">›</button></div></div><div class="cal" id="cal"></div></section>
+  </div>
+  <div class="grid tiles" id="tiles" role="group" aria-label="Trading metrics"></div>
+  <section class="panel overview-section"><h2>Trade insights<small>by instrument, time and cause</small></h2><div class="ins" id="ins"></div></section>
+  <div class="grid three" id="kpi"></div>
+  <div class="grid three">
+   <section class="panel"><h2>Drawdown from peak</h2><div class="chart sm"><canvas id="c2"></canvas></div></section>
+   <section class="panel"><h2>Profit by weekday<small>latest 300 trades</small></h2><div class="chart sm"><canvas id="c5"></canvas></div></section>
+   <section class="panel"><h2>Profit by hour<small>broker time</small></h2><div class="chart sm"><canvas id="c6"></canvas></div></section>
+  </div>
+  <div class="grid three">
+   <section class="panel"><h2>Open positions</h2><div class="sc" id="open" tabindex="0" role="region" aria-label="Open positions data"></div></section>
+   <section class="panel"><h2>By symbol</h2><div class="sc" id="sym"></div></section>
+   <section class="panel"><h2>Buy vs sell</h2><div class="sc" id="side"></div></section>
+  </div>
+  <section class="panel"><h2>Trade journal<small>latest 300 closed trades</small></h2><div class="sc tall" id="tr"></div></section>
+ </div>
+ <div id="p2" class="hide"><section class="panel"><h2>All accounts<small>Select an account to open its overview</small></h2><div class="sc tall" id="cmp" tabindex="0" role="region" aria-label="Account comparison data"></div></section></div>
+<div id="p3" class="hide"><div id="agS"></div><div id="agC"></div><div id="agA"></div><div id="agSet"></div><section class="panel"><h2>Log<small>what AutoGuard has done</small></h2><pre id="agLog" class="logbox"></pre></section></div>
+</main></div>
+<script src="ui-refresh.js"></script><script src="chart.umd.min.js"></script>
+<script>
+const $=s=>document.querySelector(s);let cur=null,rng='all',cent=null,st={accounts:[]},A=null,ch={},seen='',lastOpts='',calM=null;
+const j=u=>fetch(u).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()});
+const isCent=m=>m&&(/^(USC|EUC|GBC)$/i.test(m.currency)||/cent/i.test((m.server||'')+(m.name||'')));
+const mo=v=>{if(v==null)return'–';if(cent)v/=100;return(v<0?'-':'')+Math.abs(v).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})};
+const sh=v=>{if(cent)v/=100;const a=Math.abs(v);return(v<0?'-':'')+(a>=1e4?(a/1e3).toFixed(1)+'k':a>=100?Math.round(a).toLocaleString():a.toFixed(2))};
+const cu=m=>cent?'USD':(m&&m.currency)||'';
+const cl=v=>v>0?'g':v<0?'r':'';const n2=v=>v==null?'–':v;
+const dt=t=>new Date(t*1000).toISOString().slice(0,16).replace('T',' ');
+const side=x=>`<span class="tag ${/buy/i.test(x)?'buy':/sell/i.test(x)?'sell':''}">${esc(x)}</span>`;
+const why=x=>`<span class="${/^tp|take/i.test(x)?'g':/^sl|stop/i.test(x)?'r':'mu'}">${esc(x)}</span>`;
+const empty=t=>`<p class="empty">${t}</p>`;
+const GRID='#34363c',TIP={backgroundColor:'#24262a',borderColor:'#64666b',borderWidth:1,titleColor:'#c1c3c9',bodyColor:'#f2f1ed',padding:12,displayColors:false,cornerRadius:6,titleMarginBottom:6,bodyFont:{size:13}};
+const yax=f=>({grid:{color:c=>c.tick.value===0?'#585b62':GRID,drawTicks:false},border:{display:false},ticks:{padding:12,maxTicksLimit:5,callback:f,font:{size:11}}});
+function mk(id,type,data,opt){
+ Chart.defaults.color='#b6b9bf';Chart.defaults.borderColor=GRID;Chart.defaults.font.family='"Segoe UI",sans-serif';Chart.defaults.font.size=11;
+ const options=Object.assign({maintainAspectRatio:false,animation:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip:TIP},elements:{point:{radius:0,hoverRadius:4,hoverBorderWidth:2,hoverBorderColor:'#eef4f8'}},layout:{padding:{top:8,right:6}}},opt);
+ if(ch[id]&&ch[id].config.type!==type){ch[id].destroy();delete ch[id]}
+ if(ch[id]){ch[id].data=data;ch[id].options=options;ch[id].update('none');return}
+ ch[id]=new Chart($('#'+id),{type,data,options})}
+function tbl(h,rows,r,none){if(!rows.length)return empty(none||'Nothing to show yet');r=r||[];return`<table><thead><tr>${h.map((x,i)=>`<th class="${r.includes(i)?'n':''}">${x}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`}
+function grp(t,rows){return`<section class="panel"><h2>${t}</h2><dl>${rows.map(x=>`<div class="row"><dt>${x[0]}${x[3]?`<small>${x[3]}</small>`:''}</dt><dd class="${x[2]||''}">${x[1]}</dd></div>`).join('')}</dl></section>`}
+
+function tile(label,value,detail,tone='',meter=''){
+ return `<div class="tile"><div><span class="l">${label}</span><div class="big ${tone}">${value}</div></div>${meter}<div class="foot">${detail}</div></div>`;
+}
+
+/* calendar */
+function calGo(d){if(!calM)return;const [y,m]=calM.split('-').map(Number),x=new Date(Date.UTC(y,m-1+d,1));calM=x.getUTCFullYear()+'-'+String(x.getUTCMonth()+1).padStart(2,'0');cal()}
+function cal(){
+ if(!A)return;const m=new Map(A.daily.map(d=>[d[0],d[1]]));
+ if(!calM){const k=[...m.keys()].sort();calM=(k.length?k[k.length-1]:new Date().toISOString().slice(0,10)).slice(0,7)}
+ const [y,mm]=calM.split('-').map(Number),n=new Date(Date.UTC(y,mm,0)).getUTCDate(),off=(new Date(Date.UTC(y,mm-1,1)).getUTCDay()+6)%7;
+ let mx=0;const key=d=>`${calM}-${String(d).padStart(2,'0')}`;
+ for(let d=1;d<=n;d++){const v=m.get(key(d));if(v!=null)mx=Math.max(mx,Math.abs(v))}
+ const o=['Mon','Tue','Wed','Thu','Fri','Sat','Sun','Week'].map(x=>`<div class="h">${x}</div>`);let wk=0,has=false;
+ for(let i=0;i<off;i++)o.push('<div class="d x"></div>');
+ for(let d=1;d<=n;d++){const v=m.get(key(d)),col=(off+d-1)%7;
+  if(v!=null){wk+=v;has=true}
+  o.push(v==null?`<div class="d"><span>${d}</span></div>`:`<div class="d ${cl(v)}" title="${esc(key(d)+' · '+mo(v)+' '+cu(A.meta))}" style="background:color-mix(in srgb, var(--${v>=0?'gain':'loss'}) ${Math.round(8+18*Math.abs(v)/(mx||1))}%, var(--panel))"><span>${d}</span><b>${sh(v)}</b></div>`);
+  if(col==6||d==n){if(d==n)for(let p=col;p<6;p++)o.push('<div class="d x"></div>');o.push(`<div class="wk ${has?cl(wk):''}">${has?sh(wk):''}</div>`);wk=0;has=false}}
+ $('#calm').textContent=new Date(Date.UTC(y,mm-1,1)).toLocaleString(undefined,{month:'long',year:'numeric',timeZone:'UTC'});
+ AutoGuardUI.html($('#cal'), o.join(''))}
+
+AutoGuardUI.html($('#rg'), ['24h','7d','30d','90d','all'].map(r=>`<button data-r="${r}" class="${r==rng?'on':''}" aria-pressed="${r===rng}">${r=='all'?'All time':r}</button>`).join(''));
+$('#rg').onclick=e=>{if(!e.target.dataset.r)return;rng=e.target.dataset.r;[...$('#rg').children].forEach(b=>{const active=b.dataset.r===rng;b.classList.toggle('on',active);b.setAttribute('aria-pressed',String(active));});seen='';calM=null;load();if(!$('#p2').classList.contains('hide'))compare()};
+$('#tab1').onclick=()=>tab(1);$('#tab2').onclick=()=>{tab(2);compare()};$('#tab3').onclick=()=>{tab(3);agGet()};
+function tab(n){[1,2,3].forEach(i=>{$('#p'+i).classList.toggle('hide',n!=i);$('#tab'+i).classList.toggle('on',n==i)});$('#ttl').textContent=['','Overview','Account comparison','AutoGuard'][n];$('.tools').classList.toggle('hide',n==3)}
+$('#cent').onclick=()=>{cent=!cent;draw()};
+$('#acc').onchange=e=>{cur=e.target.value;resetOverview();load()};
+
+function resetOverview(){
+ seen='';A=null;calM=null;cent=null;
+ for(const id of ['tiles','kpi','ins','sym','side','tr','open','live','cal']){const el=$('#'+id);if(el)AutoGuardUI.html(el, '');}
+ $('#calm').textContent='';
+ window.AutoGuardVisuals?.clear();
+ Object.values(ch).forEach(chart=>chart.destroy());ch={};
+}
+
+window.AutoGuardTrackerOnline=false;
+let tickBusy=false, loadRevision=0, compareRevision=0;
+async function tick(){if(tickBusy)return;tickBusy=true;try{await tickOnce()}finally{tickBusy=false}}
+async function tickOnce(){
+ const previous=accountRosterKey(st.accounts);
+ try{st=await j('/api/state');window.AutoGuardTrackerOnline=true}catch(e){window.AutoGuardTrackerOnline=false;$('#st').className='pill';AutoGuardUI.html($('#st'), '<span class="dot"></span><span>Tracker offline</span>');return}
+ // Current launcher membership controls selectors; history remains on disk.
+ const roster=agRoster;
+ st.accounts=visibleAccounts(st.accounts,roster);
+ const ac=st.accounts;
+ if(previous!==accountRosterKey(ac)){
+  const allowed=new Set(ac.map(a=>a.server+'|'+a.login));
+  $('#cmp').querySelectorAll('tbody tr[data-key]').forEach(row=>{
+   if(!allowed.has(row.dataset.key)){row.remove();delete $('#cmp')._refreshHTML;}
+  });
+  if(!ac.length)AutoGuardUI.html($('#cmp'), empty('No current accounts.'));
+  else if(!$('#cmp table'))AutoGuardUI.html($('#cmp'), empty('Refreshing current accounts…'));
+  if(!$('#p2').classList.contains('hide'))compare().catch(()=>{});
+ }
+ if(!ac.some(a=>a.id===cur)){
+  cur=(ac.find(a=>a.id===st.account_id)||ac[0]||{}).id||'';
+  resetOverview();
+ }
+
+ const opts=ac.map(a=>`<option value="${a.id}">${a.real?'Real':'Demo'} · ${esc(a.login)} · ${esc(a.company||a.server)}${a.id===st.account_id&&st.connected?' (live)':''}</option>`).join('')||'<option>No account yet</option>';
+ if(opts!==lastOpts){lastOpts=opts;AutoGuardUI.html($('#acc'), opts);$('#acc').value=cur}
+ $('#st').className='pill '+(st.connected?'live':'');
+ const status=st.connected?'MT5 connected':st.running?(String(st.error||'').includes('Authorization failed')?'MT5 login failed — check account, server and password in MT5':st.error?'MT5 connection failed: '+st.error:'MT5 connecting…'):'MT5 closed, showing saved data';
+ AutoGuardUI.html($('#st'), '<span class="dot"></span><span>'+esc(status)+(st.sync?'<br>'+esc(st.sync):'')+'</span>');
+ const a=ac.find(x=>x.id==cur);
+ if(a&&seen!=a.updated+rng){seen=a.updated+rng;await load()}else drawLive();
+}
+async function load(){if(!cur)return;const requested=cur,period=rng,membership=accountRosterKey(st.accounts),revision=++loadRevision;try{const data=await j(`/api/account/${requested}?range=${period}`);if(revision!==loadRevision||cur!==requested||rng!==period||membership!==accountRosterKey(st.accounts)||!st.accounts.some(a=>a.id===requested))return;A=data}catch(e){seen='';return}draw()}
+function drawLive(){
+ const l=st.live&&st.live.id===cur?st.live:null,m=A&&A.meta,u=cu(m);
+ const cell=(t,v,s,c)=>`<div class="cell"><span class="l">${t}</span><b class="big ${c||''}">${v}</b><span class="s">${s||'&nbsp;'}</span></div>`;
+ AutoGuardUI.html($('#live'), l?cell('Balance',mo(l.balance),esc(u))+cell('Equity',mo(l.equity),esc(u))+cell('Floating P/L',mo(l.profit),esc(u),cl(l.profit))+cell('Margin level',l.margin?l.margin_level.toFixed(0)+'%':'–','Free margin '+mo(l.margin_free)+' '+esc(u))
+  :`<div class="cell solo"><span class="dot" style="background:var(--dim);margin:0"></span><div><b>No live connection to this account</b><div class="s">Log in to it in MT5 to see balance, equity and open positions here.</div></div></div>`);
+ AutoGuardUI.html($('#open'), l&&l.positions.length?tbl(['Symbol','Side','Lots','Entry','Stop loss','Take profit','Initial reward/risk','P/L'],l.positions.map(p=>`<tr data-key="${esc(p.ticket||p.id||p.symbol)}"><td>${esc(p.symbol)}</td><td>${side(p.side)}</td><td class="n">${p.vol}</td><td class="n">${p.open}</td><td class="n">${p.sl||'Missing'}</td><td class="n">${p.tp||'Missing'}</td><td class="n">${p.initial_rr ? p.initial_rr+' : 1' : '—'}</td><td class="n ${cl(p.profit)}">${mo(p.profit)}</td></tr>`),[2,3,4,5,6,7]):empty('No open positions'));
+}
+function draw(){
+ if(!A)return;const s=A.stats,m=A.meta;if(!isCent(m))cent=false;else if(cent===null)cent=true;
+ $('#cent').classList.toggle('hide',!isCent(m));$('#cent').classList.toggle('on',!!cent);drawLive();
+ const u=cu(m),aw=Math.abs(s.avg_win||0),al=Math.abs(s.avg_loss||0),dp=s.days?s.green_days/s.days*100:0;
+ AutoGuardUI.html($('#tiles'), tile('Net profit',mo(s.net),`<span>${esc(u)}${s.return_pct!=null?' · '+s.return_pct+'% return':''}</span>`,cl(s.net))
+ +tile('Profit factor',n2(s.pf),'<span>Gross profit ÷ gross loss</span>')
+ +tile('Green days',s.days?dp.toFixed(0)+'%':'–',`<span>${s.green_days} of ${s.days} days</span>`)
+ +tile('Avg win / avg loss',s.payoff?n2(s.payoff):'–',`<span class="g"><b>${mo(aw)}</b></span><span class="r"><b>−${mo(al)}</b></span>`,'',
+ aw+al?`<div class="split" aria-hidden="true"><i style="flex:${aw}"></i><i style="flex:${al}"></i></div>`:''));
+ AutoGuardUI.html($('#kpi'), grp('Edge',[
+  ['Profit factor',n2(s.pf),'','gross profit ÷ gross loss'],
+  ['Expectancy',mo(s.expectancy),cl(s.expectancy),'average result per trade'],
+  ['Risk : reward, realized',s.payoff?'1 : '+s.payoff:'–','',`avg win ${mo(s.avg_win)} / avg loss ${mo(s.avg_loss)}`],
+  ['Risk : reward, planned',s.planned_rr?'1 : '+s.planned_rr:'–','',`from SL/TP, ${s.r_coverage}/${s.trades} trades have SL data`],
+  ['Average R',n2(s.avg_r),'',`total ${n2(s.total_r)} R`],
+  ['Win rate to break even',s.breakeven_wr?s.breakeven_wr+'%':'–']])
+ +grp('Results',[
+  ['Net profit',mo(s.net),cl(s.net)],['Gross profit',mo(s.gross_profit),'g'],['Gross loss',mo(-s.gross_loss),'r'],
+  ['Best trade',mo(s.best),'g'],['Worst trade',mo(s.worst),'r'],
+  ['Green days',`${s.green_days} of ${s.days}`],['Average hold',`${s.avg_hold_min} min`]])
+ +grp('Risk',[
+  ['Max drawdown',mo(-s.max_dd),'r',`${-s.max_dd_pct}%, measured on closed trades`],
+  ['Current drawdown',`${s.cur_dd_pct}%`],
+  ...(s.max_float!=null?[['Worst floating loss',mo(-s.max_float),'r',(s.max_float_pct!=null?s.max_float_pct+'%, ':'')+'while tracked']]:[]),
+  ['Longest losing streak',s.loss_streak,'',`cost ${mo(s.loss_streak_cost)}`],
+  ['Longest winning streak',s.win_streak],
+  ['Recovery factor',n2(s.recovery)]]));
+ const c=A.curve,lb=c.map((_,i)=>i),tt=Object.assign({},TIP,{callbacks:{title:i=>c[i[0].dataIndex]?dt(c[i[0].dataIndex][0]):''}}),ix={mode:'index',intersect:false};
+ const tradeView=window.AutoGuardVisuals?.mode==='trades',displayTrades=tradeView?[...A.trades].sort((a,b)=>a.close-b.close||a.id-b.id):[],times=tradeView?displayTrades.map(t=>t.close):c.map(x=>x[0]);
+ const plotValues=tradeView?displayTrades.map(t=>cent?t.net/100:t.net):c.map(x=>cent?x[1]/100:x[1]);
+ const plotTooltip=Object.assign({},TIP,{callbacks:{title:i=>times[i[0].dataIndex]?dt(times[i[0].dataIndex])+' UTC':'',label:i=>(tradeView?'Trade net':'Cumulative net')+': '+i.parsed.y.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})+' '+u}});
+ const plotColor=getComputedStyle(document.body).getPropertyValue('--acc').trim(),bars=plotValues.map(v=>v>=0?'#82d8b2':'#ff9a9c');
+ mk('c1',tradeView?'bar':'line',{labels:times.map((_,i)=>i),datasets:[{label:'Net P/L ('+u+')',data:plotValues,borderColor:tradeView?bars:plotColor,fill:false,backgroundColor:tradeView?bars:plotColor,borderWidth:tradeView?0:2.5,borderRadius:5,maxBarThickness:30,tension:0}]},{interaction:ix,plugins:{legend:{display:false},tooltip:plotTooltip},layout:{padding:{top:12,right:8}},scales:{x:{grid:{display:false},border:{display:false},ticks:{maxTicksLimit:5,maxRotation:0,padding:12,callback:v=>times[v]?[new Date(times[v]*1000).toLocaleDateString(undefined,{month:'short',day:'numeric',timeZone:'UTC'}),new Date(times[v]*1000).toISOString().slice(11,16)]:''}},y:Object.assign(yax(),{position:'right'})}});
+ mk('c2','line',{labels:lb,datasets:[{label:'Drawdown (%)',data:c.map(x=>x[4]),borderColor:'#ff9a9c',fill:true,backgroundColor:'rgba(255,154,156,.12)',borderWidth:1.5}]},{interaction:ix,plugins:{legend:{display:false},tooltip:tt},scales:{x:{display:false},y:yax(v=>v+'%')}});
+ const wd=Array(7).fill(0),wn=Array(7).fill(0),hr=Array(24).fill(0);
+ A.trades.forEach(t=>{const d=new Date(t.close*1000),k=(d.getUTCDay()+6)%7,v=cent?t.net/100:t.net;wd[k]+=v;wn[k]++;hr[d.getUTCHours()]+=v});
+ const wl=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].slice(0,wn[5]+wn[6]?7:5),col=a=>a.map(v=>v>=0?'#82d8b2':'#ff9a9c');
+ mk('c5','bar',{labels:wl,datasets:[{data:wd.slice(0,wl.length),backgroundColor:col(wd.slice(0,wl.length)),borderRadius:3,maxBarThickness:34}]},{scales:{x:{grid:{display:false}},y:yax()}});
+ mk('c6','bar',{labels:hr.map((_,i)=>String(i).padStart(2,'0')),datasets:[{data:hr,backgroundColor:col(hr),borderRadius:2}]},{scales:{x:{grid:{display:false},ticks:{maxTicksLimit:8}},y:yax()}});
+ cal();
+ AutoGuardUI.html($('#ins'), A.insights.length?A.insights.map(t=>`<p>${esc(t)}</p>`).join(''):empty('Insights appear once you have some closed trades'));
+ AutoGuardUI.html($('#sym'), tbl(['Symbol','Trades','Win %','Net'],A.symbols.map(x=>`<tr><td>${esc(x.k)}</td><td class="n">${x.n}</td><td class="n">${x.win}%</td><td class="n ${cl(x.net)}">${mo(x.net)}</td></tr>`),[1,2,3]));
+ AutoGuardUI.html($('#side'), tbl(['Side','Trades','Win %','Net'],A.sides.map(x=>`<tr><td>${side(x.k)}</td><td class="n">${x.n}</td><td class="n">${x.win}%</td><td class="n ${cl(x.net)}">${mo(x.net)}</td></tr>`),[1,2,3])+(A.closers.length?'<div class="s" style="margin-top:12px">Closed by: '+A.closers.map(x=>`${esc(x.k)} ${x.n}`).join(' · ')+'</div>':''));
+ if(!window.renderJournal)AutoGuardUI.html($('#tr'), tbl(['Closed','Symbol','Side','Lots','Entry','Exit','Net','R','Source','Closed by'],A.trades.map(t=>{const rr=t.risk?t.net/t.risk:null;return`<tr><td class="mu">${dt(t.close)}</td><td>${esc(t.symbol)}</td><td>${side(t.side)}</td><td class="n">${t.vol}</td><td class="n">${t.entry?+t.entry.toFixed(5):'–'}</td><td class="n">${+t.exit.toFixed(5)}</td><td class="n ${cl(t.net)}">${mo(t.net)}</td><td class="n ${cl(rr)}">${rr!=null?rr.toFixed(2):'–'}</td><td class="mu">${esc(t.origin||'')}</td><td>${why(t.reason)}</td></tr>`}),[3,4,5,6,7],'No closed trades in this period'));
+ if(window.renderJournal)window.renderJournal(A,cur,$('#tr'),cent);
+ if(window.AutoGuardVisuals)window.AutoGuardVisuals.refresh(A,cent);
+}
+$('#cmp').onclick=e=>{
+ const row=e.target.closest('tr[data-account]');
+ if(!row||!$('#cmp').contains(row)||!st.accounts.some(a=>String(a.id)===row.dataset.account))return;
+ cur=row.dataset.account;$('#acc').value=cur;resetOverview();tab(1);load();
+};
+async function compare(){
+ const membership=accountRosterKey(st.accounts),period=rng,revision=++compareRevision;
+ const rows=[];
+ for(const a of [...st.accounts]){
+  let s;
+  try{s=(await j(`/api/account/${a.id}?range=${period}`)).stats}catch{s=null}
+  if(revision!==compareRevision||membership!==accountRosterKey(st.accounts)||period!==rng)return;
+  const row=`<tr data-key="${esc(a.server)}|${esc(a.login)}" class="cl" data-account="${esc(a.id)}"><td><button class="account-link" type="button" aria-label="Open ${esc(a.real?'real':'demo')} account ${esc(a.login)} at ${esc(a.server)}"><span class="tag ${a.real?'real':''}">${a.real?'Real':'Demo'}</span> ${esc(a.login)}<small>${esc(a.company||'')}</small></button></td>`;
+  if(!s){rows.push(`${row}<td class="mu" colspan="8">Account data unavailable</td></tr>`);continue}
+  const save=cent;cent=isCent(a);
+  rows.push(`${row}<td class="mu">${esc(a.currency)}</td><td class="n">${mo(a.balance)}</td><td class="n ${cl(s.net)}">${mo(s.net)}</td><td class="n">${s.trades}</td><td class="n">${s.win_rate}%</td><td class="n">${n2(s.pf)}</td><td class="n">${s.payoff?'1 : '+s.payoff:'–'}</td><td class="n r">${-s.max_dd_pct}%</td></tr>`);cent=save;
+ }
+ AutoGuardUI.html($('#cmp'), tbl(['Account','Ccy','Balance','Net','Trades','Win %','PF','R:R','Max DD'],rows,[2,3,4,5,6,7,8],'No accounts seen yet. Log in to MT5 once and the account will appear here.'))}
+/* ---- AutoGuard launcher panel: talks to AutoGuard.exe on 127.0.0.1:8766 ---- */
+const AG='http://127.0.0.1:8766/ag/';let ag=null,agRoster=null,primary=false,agSet=false;
+function visibleAccounts(accounts,roster){
+ // Until membership is available, avoid presenting archived logins as current.
+ return accounts.filter(a=>(roster||[]).some(r=>String(r.login)===String(a.login)&&r.server===a.server));
+}
+function accountRosterKey(accounts){return accounts.map(a=>String(a.login)+'@'+a.server).sort().join('|');}
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const AGOPT=[['StartWithWindows','Enable MT5 startup link with Windows'],['LaunchAtSignIn','Launch MetaTrader 5 at sign-in'],['OpenMt5OnLaunch','Launch MT5 when I open AutoGuard'],['OpenWindowWithMt5','Open this dashboard when MT5 starts'],['CloseWithMt5','Close this dashboard when MT5 closes'],['CloseMt5WithApp','Close MT5 when this dashboard window is closed'],['ConfirmClose','Ask before closing MT5'],['ForceKill','Force-close MT5 if it ignores close (20 s)'],['AttachProfile','Attach EA via default chart (experimental)'],['StartTracker','Run the trade tracker with MT5 / AutoGuard'],['AutoCheckUpdates','Check GitHub for updates automatically']];
+const pc=p=>p<0?'–':Math.round(p*100)+'%';
+const agCol=p=>{if(p<0)return'#141b21';const m=(a,b)=>Math.round(a+(b-a)*p);return`rgb(${m(58,63)},${m(31,208)},${m(38,161)})`};
+const put=(s,html)=>{const e=$(s);AutoGuardUI.html(e, html)};
+let agBusy=false;
+async function agGet(){if(agBusy)return;agBusy=true;try{const r=await fetch(AG+'status',{cache:'no-store'});ag=await r.json();agRoster=ag.accounts}catch(e){ag=null}finally{agBusy=false}agDraw()}
+async function agDo(a,q){try{const r=await fetch(AG+'do?a='+a+(q?'&'+q:''),{method:'POST',headers:{'X-AutoGuard':'1'}});const j=await r.json();if(j.error)agMsg(j.error);setTimeout(agGet,500);return j}catch(e){agMsg('Launcher action failed.');return null}}
+const agMsg=t=>{const m=$('#agMsg');if(m)m.textContent=t};
+async function agDiag(){try{const j=await(await fetch(AG+'diag',{cache:'no-store'})).json();await navigator.clipboard.writeText(j.text);agMsg('Diagnostics copied. Paste them where you need them.')}catch(e){agMsg('Could not copy the diagnostics.')}}
+async function agTest(){agMsg('Running…');const j=await agDo('selftest');if(!j)agMsg('AutoGuard did not answer.');else if(!j.error&&j.text)agMsg(j.text)}
+async function agDetect(){const j=await agDo('detect');if(j&&j.path)$('#o_Mt5Path').value=j.path;else agMsg('MetaTrader 5 was not found. Type the path to terminal64.exe.')}
+async function agSave(){const q=AGOPT.map(o=>o[0]+'='+($('#o_'+o[0]).checked?1:0));['Mt5Path','Expert','Symbol','Period','TrackerDir'].forEach(k=>q.push(k+'='+encodeURIComponent($('#o_'+k).value)));const j=await agDo('save',q.join('&'));if(j?.ok)agMsg('Saved.');else if(!j)agMsg('AutoGuard did not answer.')}
+function agSettings(){const s=ag.settings,f=(k,l,x)=>`<label>${l}<input class="in" id="o_${k}" value="${esc(s[k])}">${x||''}</label>`;
+ return`<section class="panel"><h2>Settings</h2><div class="frm">
+ <label>MetaTrader 5 program<div class="row2"><input class="in" id="o_Mt5Path" value="${esc(s.Mt5Path)}"><button class="btn" onclick="agDetect()">Detect</button></div></label>
+ ${f('Expert','Expert Advisor name')}${f('Symbol','Home symbol')}
+ <label>Timeframe<select id="o_Period">${['M1','M5','M15','M30','H1','H4','D1'].map(p=>`<option ${p==s.Period?'selected':''}>${p}</option>`).join('')}</select></label>
+ ${f('TrackerDir','Tracker folder (contains tracker.py) – empty = built-in tracker')}</div>
+ <div class="opts">${AGOPT.map(o=>`<label class="ck"><input type="checkbox" id="o_${o[0]}" ${s[o[0]]?'checked':''}>${o[1]}</label>`).join('')}</div>
+ <div class="btns"><button class="btn pri" onclick="agSave()">Save settings</button><button class="btn" onclick="agTest()">Run self-test</button><button class="btn" onclick="agDo('pip')">Install / repair Python package</button></div><pre id="agMsg" class="msg"></pre></section>`}
+function agDraw(){
+ if($('#p3').classList.contains('hide'))return;
+ if(!ag){agSet=false;AutoGuardUI.html($('#agS'), `<section class="panel"><div class="stat"><span class="dot" style="background:var(--loss)"></span><div><b>AutoGuard is not reachable</b><div class="s">Start AutoGuard.exe (it lives in the tray). This page talks to it on 127.0.0.1:8766.</div></div></div></section>`);['#agC','#agA','#agSet'].forEach(s=>AutoGuardUI.html($(s), ''));return}
+ const a=ag,cell=(l,v)=>`<div class="cell"><span class="l">${l}</span><b class="big">${v}</b></div>`;
+ const u=a.update||{};
+ const updBanner=u.ready?`<div class="panel" style="margin-top:10px;border:1px solid var(--acc)"><div class="hd"><div><b>Update v${esc(u.available)} ready</b><div class="s">SHA-256 verified. MT5 stays open and protected during launcher restart.</div></div><div class="btns"><button class="btn pri" onclick="agDo('update-install').then(r=>{if(r&&r.ok)agMsg('Installing update and restarting AutoGuard...')})">Install update ${esc(u.available)} &amp; restart</button>${u.url&&/^https:\/\/github\.com\//.test(u.url)?`<a class="btn" href="${esc(u.url)}" target="_blank" rel="noopener">Release notes</a>`:''}</div></div></div>`:'';
+ put('#agS',`<section class="panel"><div class="stat"><span class="dot" style="background:${a.run?'var(--gain)':'var(--dim)'}"></span><div><div class="hl">${esc(a.title)}</div><div class="s">${esc(a.sub)}</div></div></div>
+ <p class="prot ${a.warn?'w':'g'}">${esc(a.prot)}</p>
+ <div class="s" style="margin:6px 0 10px">AutoGuard v${esc(a.buildId||'4.81')} · GitHub: ${esc(a.updateRepo||'')} · ${esc(u.message||'Not checked yet.')}</div>
+ <div class="btns"><button class="btn pri" ${a.run?'disabled':''} onclick="agDo('start')">Start MetaTrader 5</button><button class="btn" ${a.run?'':'disabled'} onclick="agDo('stop')">Stop MetaTrader 5</button><button class="btn" ${a.run?'':'disabled'} onclick="agDo('restart')">Restart</button><button class="btn" onclick="agDo('tracker')">Restart tracker</button><button class="btn" onclick="agDo('update-check').then(()=>setTimeout(agGet,1200))">Check for updates</button></div>${updBanner}</section>
+ <section class="panel strip grid">${cell('Accounts in MT5',a.accounts.length)+cell('Linking',esc(a.link))+cell('Last check',esc(a.lastCheck))+cell('Trade tracker',`<span class="${a.trackerOk?'g':'wr'}">${esc(a.tracker)}</span>`)}</section>`);
+ put('#agC',`<section class="panel"><div class="hd"><h2>Terminal uptime<small>MT5 running time; current EA protection is verified above</small></h2><span class="g s">24 h: ${pc(a.cover24)} &nbsp;·&nbsp; 7 days: ${pc(a.cover7)}</span></div>
+ <div class="s" style="margin-bottom:6px">LAST 24 HOURS</div><div class="cov">${a.strip.map(p=>`<i style="background:${agCol(p)}"></i>`).join('')}</div><div class="covl">${a.stripLabels.map(x=>`<span>${x}</span>`).join('')}</div>
+ <div class="s" style="margin:18px 0 8px">LAST 7 DAYS · daily coverage</div><div class="days">${a.days.map(d=>`<div><div class="dbar"><i style="height:${d.p<0?0:Math.max(4,d.p*100)}%;background:${d.p>=.9?'var(--gain)':d.p>=.5?'var(--acc)':'var(--loss)'}"></i></div><span class="s">${pc(d.p)}</span><span class="s">${d.label}</span></div>`).join('')}</div></section>`);
+ put('#agA',`<section class="panel"><div class="hd"><h2>Connected trading accounts<small>Log in to separate MT5 sessions, then toggle accounts ON to link your manually confirmed trades.</small></h2><button class="btn" onclick="agDo('copy-add')">Add account / Login</button></div>
+  <div class="sc" tabindex="0" role="region" aria-label="Connected trading accounts">${tbl(['Copy request / state','Account','Broker server','Connection / last copy result',''],(a.copyAccounts||[]).map(x=>`<tr data-key="${esc(x.id)}"><td><input type="checkbox" aria-label="Request copying for account ${esc(x.login)}" ${x.enabled?'checked':''} data-action="copy-toggle" data-id="${esc(x.id)}"> ${esc(x.copyState||(x.enabled?'WAITING':'OFF'))}</td><td>${esc(x.login)}</td><td>${esc(x.server)}</td><td>${esc(x.status)}</td><td><button class="btn" data-action="copy-reconnect" data-id="${esc(x.id)}">Reconnect session</button> <button class="btn" data-action="copy-open" data-id="${esc(x.id)}">Login in MT5</button></td></tr>`),[],'Use Add account / Login to connect your first account.')}</div>
+ <p class="mu">One MT5 session per account. Your copy ON / OFF choice is saved per account across launcher and computer restarts. Toggling never restarts a running MT5. Enable copy can start a stopped session. ON means selected; READY separately confirms EA connection and trading permissions. Login or permission failures stay visible without changing your choice. Passwords are entered in MT5. Disable copy cancels connecting and stops synchronization while local stop protection continues. Each account keeps its balance risk (maximum 1%), fresh 2R initial TP and execution limits. A fresh acknowledgement covers the selected group. TP price edits and proportional closes synchronize between linked trades. New accounts start OFF. Native MT5 entries are not copied.</p>
+ <details><summary>Linked execution group outcomes</summary><pre style="white-space:pre-wrap">${esc(a.copyOutcomes||'No groups recorded.')}</pre></details><p class="wr">SL remains locked under the existing stop policy. Broker symbol names must match exactly. Copy execution is not simultaneous or atomic: an account can reject after review; check each account's result. Client enforcement requires connected, enabled EAs.</p></section><section class="panel"><div class="hd"><h2>Saved MT5 accounts<small>Current MT5 identity and registered sessions; removed accounts stay hidden.</small></h2><div class="btns"><button class="btn" onclick="agDo('rescan')">Rescan now</button><button class="btn" onclick="agDiag()">Copy diagnostics</button></div></div>
+  <div class="sc" tabindex="0" role="region" aria-label="Saved MT5 accounts">${tbl(['Login','Server','Label',''],a.accounts.map(x=>`<tr data-key="${esc(x.server)}|${esc(x.login)}"><td>${esc(x.login)}</td><td class="mu">${esc(x.server)}</td><td><input class="in sm" value="${esc(x.label)}" placeholder="add a label" data-action="label" data-login="${esc(x.login)}" data-server="${esc(x.server)}"></td><td>${x.active?'<span class="g">● active</span>':''}</td></tr>`),[],'No accounts read yet. Log in to MT5 once with “Save account information”, then press Rescan.')}</div></section>`);
+ if(!agSet){AutoGuardUI.html($('#agSet'), agSettings());agSet=true}
+ const lg=$('#agLog'),end=lg.scrollTop+lg.clientHeight>=lg.scrollHeight-24,t=a.log.join('\n');if(lg.textContent!==t){lg.textContent=t;if(end)lg.scrollTop=lg.scrollHeight}
+}
+$('#agA').addEventListener('click',event=>{
+ const button=event.target.closest('button[data-action]');
+ if(button)agDo(button.dataset.action,'id='+encodeURIComponent(button.dataset.id));
+});
+$('#agA').addEventListener('change',async event=>{
+ const input=event.target.closest('input[data-action]');
+ if(!input)return;
+ const {action,id,login,server}=input.dataset;
+ if(action==='copy-toggle'){
+  const checked=input.checked;
+  const j=await agDo(action,'id='+encodeURIComponent(id)+'&value='+(checked?'1':'0'));
+  if((!j||j.error||j.ok===false)&&input.checked===checked)input.checked=!checked;
+ }else if(action==='label'){
+  agDo(action,'login='+encodeURIComponent(login)+'&server='+encodeURIComponent(server)+'&value='+encodeURIComponent(input.value));
+ }
+});
+addEventListener('pagehide',()=>{if(primary)try{navigator.sendBeacon(AG+'closed','x')}catch(e){}});
+function single(onPrimary,onDup){                       // only ONE dashboard page at a time (windows and tabs)
+ if(!window.BroadcastChannel)return onPrimary();
+ const bc=new BroadcastChannel('autoguard-dash'),me=Date.now().toString(36).padStart(9,'0')+Math.random().toString(36).slice(2,6);let ok=false,dup=false;
+ const yieldNow=()=>{if(!ok&&!dup){dup=true;onDup()}};
+ bc.onmessage=e=>{const m=e.data||{};
+  if(m.t==='hello'&&m.id!==me){if(ok)bc.postMessage({t:'here',to:m.id});else if(m.id<me)yieldNow()}
+  if(m.t==='here'&&m.to===me)yieldNow();
+  if(m.t==='primary'&&m.id!==me&&!ok)yieldNow()};
+ bc.postMessage({t:'hello',id:me});
+ setTimeout(()=>{if(!dup&&!ok){ok=true;bc.postMessage({t:'primary',id:me});onPrimary()}},700)}
+single(()=>{primary=true;tick();setInterval(tick,3000);agGet();setInterval(agGet,3000)},()=>{
+ AutoGuardUI.html(document.body, '<div class="dup"><b>AutoGuard Tracker is already open</b>Taking you to the existing window…</div>');
+ fetch('/api/focus',{keepalive:true}).catch(()=>{});setTimeout(()=>window.close(),300)});
+</script><script src="chart-style.js"></script><script src="sessions.js"></script><script src="trade-chart.js"></script><script src="workspace.js"></script><script src="lab-workbench.js?v=4"></script>
+<template id="maker-template"><section id="strategy-maker" class="panel" hidden>
+<h2>Strategy Maker</h2>
+    <p class="help">Compare closed candles across timeframes and review the evidence with OpenRouter.</p>
+    <form><fieldset><div class="maker-fields">
+      <label>Broker symbol<input class="in" name="symbol" required maxlength="80" list="maker-symbols" autocomplete="off"><datalist id="maker-symbols"></datalist></label>
+      <label>Primary timeframe<select name="timeframe"><option>M1</option><option>M5</option><option>M15</option><option>M30</option><option selected>H1</option><option>H4</option><option>D1</option><option>W1</option></select></label>
+      <label>Report mode<select name="mode"><option value="compact">Compact</option><option value="full">Full</option></select></label>
+      <label class="ck"><input type="checkbox" name="news" checked>Include public news</label></div>
+      <details class="lab-advanced"><summary>Indicator categories</summary><div class="maker-checks"><label class="ck"><input type="checkbox" name="category" value="trend" checked>Trend</label><label class="ck"><input type="checkbox" name="category" value="momentum" checked>Momentum</label><label class="ck"><input type="checkbox" name="category" value="volatility" checked>Volatility</label><label class="ck"><input type="checkbox" name="category" value="volume" checked>Volume</label><label class="ck"><input type="checkbox" name="category" value="statistics" checked>Statistics</label><label class="ck"><input type="checkbox" name="category" value="cycle" checked>Cycle</label><label class="ck"><input type="checkbox" name="category" value="structure" checked>Structure</label><label class="ck"><input type="checkbox" name="category" value="patterns" checked>Patterns</label></div></details>
+      <button class="btn pri" type="submit">Generate report</button></fieldset></form>
+    <p class="help">Analysis tool only, not financial advice. No indicator set guarantees profit.</p>
+    <p class="notice" role="status" data-status>Choose a broker symbol to generate a research report.</p>
+    <div data-results hidden>
+      <h3 data-title></h3><p class="help" data-asof></p>
+      <div class="maker-columns"><section><h3>Confluence</h3><strong data-bias></strong>
+        <div class="maker-gauge" role="meter" aria-label="Directional bias" aria-valuemin="-100" aria-valuemax="100"><i></i></div>
+        <div class="maker-scale" aria-hidden="true"><span>Bearish −100</span><span>0</span><span>Bullish +100</span></div>
+        <p data-confidence></p><dl data-scores></dl></section>
+        <section><h3>Key levels</h3><div class="maker-chart"><canvas aria-label="Recent closing prices and nearest levels" role="img"></canvas></div>
+        <div data-levels></div></section></div>
+      <section><h3>Public news and calendar</h3><div data-feed></div></section>
+      <div class="maker-columns"><section><h3>Research report</h3>
+        <div class="btns"><button class="btn" data-copy>Copy report</button><button class="btn" data-export="json">Export JSON</button><button class="btn" data-export="md">Export MD</button></div>
+        <details><summary>Read report</summary><pre data-raw></pre></details></section>
+        <section><h3>AI strategy</h3><div data-ai></div><button class="btn" data-retry>Regenerate AI</button></section></div>
+      <section aria-labelledby="maker-backtest-title"><h3 id="maker-backtest-title">Rules backtest</h3>
+        <p class="help">Research simulation on this report's closed candles. Signals fill at the next open. Costs are basis points (1 bp = 0.01%) per side.</p>
+        <div class="maker-fields">
+          <label>Fee per side (bps)<input class="in" data-fee type="number" min="0" max="100" step="0.1" value="2" required></label>
+          <label>Slippage per side (bps)<input class="in" data-slippage type="number" min="0" max="100" step="0.1" value="1" required></label>
+          <label>Training share (%)<input class="in" data-train type="number" min="50" max="90" step="1" value="70" required></label>
+          <button class="btn" data-backtest disabled>Run rules backtest</button>
+        </div>
+        <p data-backtest-status role="status">Valid AI rules are required before backtesting.</p>
+        <div data-backtest-results></div>
+      </section>
+    </div>
+</section></template>
+<script src="strategy-maker.js?v=2"></script><script src="lab-replay.js?v=2"></script>
+<script src="news.js"></script><script src="sizing.js"></script><script src="operations.js"></script><script src="journal.js"></script><script src="sr-suggestions.js?v=1"></script><script src="studio.js?v=charcoal01"></script></body></html>
+

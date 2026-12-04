@@ -1,0 +1,52 @@
+"""Holdout headlines written AFTER the engine was tuned on news_corpus.py. Same labelling rules.
+Evaluate once and report as-is; do not tune the engine against this file."""
+from news_corpus import EURUSD, USDJPY, XAUUSD, USOIL, US500, AUDUSD, AAPL, usd, INSTRUMENTS  # noqa
+
+risk_off = {US500: -1, AUDUSD: -1, USDJPY: -1, XAUUSD: 1}
+risk_on = {US500: 1, AUDUSD: 1, USDJPY: 1, XAUUSD: -1}
+
+CORPUS = [
+    ('FXStreet', 'Dollar edges higher as traders reassess Fed rate path', '', usd(-1)),
+    ('FXStreet', 'Gold hits record high as investors seek safety', '', {XAUUSD: 1}),
+    ('FXStreet', 'Euro gains after German factory orders top estimates', '', {EURUSD: 1}),
+    ('CNBC Markets', 'Treasury yields climb after strong US jobs report', '', usd(-1)),
+    ('CNBC Economy', "ECB's Lane says inflation target within reach, supports further cuts", '', {EURUSD: -1}),
+    ('CNBC Economy', 'RBA lifts cash rate to 4.60%', '', {AUDUSD: 1}),
+    ('CNBC Economy', 'Reserve Bank of Australia signals rate cuts could come early next year', '', {}),
+    ('FXStreet', "Japan's wage growth accelerates, boosting BoJ hike bets", '', {USDJPY: -1}),
+    ('OilPrice', 'Oil slumps 4% as OPEC+ boosts output more than expected', '', {USOIL: -1}),
+    ('OilPrice', 'US crude stockpiles unexpectedly drop, supporting prices', '', {USOIL: 1}),
+    ('OilPrice', 'Brent steadies near $85 as traders weigh Middle East supply risks', '', {}),
+    ('OilPrice', 'Oil rallies as Libya halts exports at key terminal', '', {USOIL: 1}),
+    ('CNBC Markets', 'Wall Street slides as recession fears mount', '', risk_off),
+    ('CNBC Markets', 'Stocks rally as Fed signals rate cut next month', '', usd(1, 1)),
+    ('CNBC Economy', 'Hot US inflation data dents hopes for Fed rate cuts', '', usd(-1, -1)),
+    ('CNBC Investing', 'Apple unveils new iPhone lineup', '', {}),
+    ('CNBC Investing', 'Apple stock jumps after record quarterly revenue', '', {AAPL: 1}),
+    ('CNBC Investing', 'Apple cuts iPhone production targets', '', {AAPL: -1}),
+    ('CNBC Investing', 'Microsoft shares jump on cloud growth', '', {}),
+    ('FXStreet', 'US dollar slides to six-month low against yen', '', {USDJPY: -1}),
+    ('FXStreet', 'Aussie falls as China property woes deepen', '', {AUDUSD: -1}),
+    ('CNBC Economy', "China's factory activity contracts for sixth month", '', {AUDUSD: -1}),
+    ('CNBC Economy', 'Trump says tariffs on China will take effect Friday', '', {}),
+    ('CNBC Economy', 'US and China agree to extend trade truce', '', risk_on),
+    ('Federal Reserve', 'Fed minutes show officials divided over timing of next cut', '', {}),
+    ('CNBC Economy', "Fed's Jefferson: policy remains restrictive, more rate hikes possible", '', {}),
+    ('FXStreet', 'Euro zone retail sales fall more than expected', '', {EURUSD: -1}),
+    ('CNBC Economy', 'US producer prices fall for first time in months', '', usd(1)),
+    ('FXStreet', 'Gold slides as Treasury yields jump to four-month high', '', {XAUUSD: -1}),
+    ('CNBC Investing', 'Bitcoin tops $120,000', '', {}),
+    ('OilPrice', 'Crude oil steadies after sharp selloff', '', {}),
+    ('OilPrice', 'Iran attack on tanker lifts oil prices', '', {USOIL: 1, XAUUSD: 1}),
+    ('FXStreet', 'Dollar firms ahead of Powell speech', '', usd(-1)),
+    ('ECB', 'ECB holds rates steady, as expected', '', {}),
+    ('ECB', 'ECB Governing Council member says rates may need to stay higher for longer', '', {}),
+    ('CNBC Economy', 'Bank of Japan Governor Ueda says rate hike on the table for December', '', {USDJPY: -1}),
+    ('FXStreet', 'Japanese yen jumps after BOJ hints at imminent rate hike', '', {USDJPY: -1}),
+    ('FXStreet', 'Nonfarm payrolls miss, unemployment rate ticks up', '', usd(1)),
+    ('CNBC Markets', 'S&P 500 hits record high on strong earnings', '', {US500: 1}),
+    ('OilPrice', 'Oil gains on hopes for demand recovery in China', '', {USOIL: 1}),
+    ('CNBC Investing', 'Why gold could hit $5,000: analysts', '', {}),
+    ('CNBC Economy', "How the Fed's rate decision affects your mortgage", '', {}),
+    ('CNBC Markets', 'Inflation fears push yields higher, weighing on stocks', '', {US500: -1}),
+]

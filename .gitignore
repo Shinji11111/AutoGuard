@@ -1,0 +1,23 @@
+# Build & Graphify outputs
+build-output/
+graphify-out/
+
+# Python caches & logs
+**/__pycache__/
+**/*.pyc
+**/*.log
+
+# Local runtime config, credentials & personal trade data
+src/tracker/data/
+src/tracker/config.json
+
+# Release binaries (published via GitHub Releases)
+/AutoGuard.exe
+/AutoGuard.exe.sha256
+/AutoGuard.zip
+/AutoGuard.zip.sha256
+/AutoGuard.ex5
+
+# Temporary files
+*.tmp
+*.bak
