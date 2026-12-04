@@ -446,18 +446,12 @@ namespace AutoGuard
                         bool ok = false;
                         try
                         {
-                            app.Post(delegate
-                            {
-                                string dummy;
-                                app.InstallUpdate(out dummy);
-                            });
-                            ok = Updater.Current.Ready;
-                            if (!ok) err = "No verified update is staged for installation.";
+                            ok = app.InstallUpdate(out err, true);
                         }
                         catch (Exception ex) { err = ex.Message; }
                         if (ok) return "{\"ok\":true,\"message\":\"Installing update and restarting AutoGuard...\"}";
                         code = 400;
-                        return "{\"ok\":false,\"error\":" + Q(err) + "}";
+                        return "{\"ok\":false,\"error\":" + Q(string.IsNullOrEmpty(err) ? "No verified update is staged for installation." : err) + "}";
                     }
                 case "selftest": return "{\"text\":" + Q(app.SelfTestReport()) + "}";
                 case "detect":

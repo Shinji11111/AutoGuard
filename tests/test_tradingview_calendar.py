@@ -43,14 +43,17 @@ class TradingViewCalendarTests(unittest.TestCase):
             self.assertEqual(tv.parse(self.raw([dict(self.event(),importance=importance)]),NOW)[0]['calendar_impact'],level)
 
     def test_public_request_no_credentials_and_failure_is_explicit(self):
-        with patch('tradingview_calendar.urllib.request.urlopen',side_effect=PermissionError('Forbidden')) as get:
-            label,items,error=tv.fetch(NOW)
-            self.assertEqual(label,tv.SOURCE);self.assertEqual(items,[]);self.assertIn('Forbidden',error)
+        with patch('news_transport.urllib.request.urlopen',side_effect=PermissionError('Forbidden')) as get:
+            with self.assertRaisesRegex(PermissionError,'Forbidden'):
+                tv.fetch(NOW)
             req=get.call_args.args[0]
             self.assertEqual(req.get_header('Origin'),'https://www.tradingview.com')
             self.assertIsNone(req.get_header('Authorization'))
             self.assertIsNone(req.get_header('Cookie'))
             self.assertNotIn('countries=',req.full_url)
+            with tempfile.TemporaryDirectory() as folder, patch('news_intelligence.time.time',return_value=NOW):
+                label,items,error=news.NewsStore(folder).fetch((tv.SOURCE,'Macro',''))
+            self.assertEqual(label,tv.SOURCE);self.assertEqual(items,[]);self.assertIn('Forbidden',error)
 
     def test_archive_source_isolation_and_supplemental_risk(self):
         with tempfile.TemporaryDirectory() as folder, patch('news_intelligence.time.time',return_value=NOW):

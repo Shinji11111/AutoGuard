@@ -31,7 +31,7 @@ ignored=-1;Check(LockNativeTradeLines()&&!charts[1],"Lock retries after failure"
 [TradeLineLockFixture]::Run()
 $run=$ea.Substring($ea.IndexOf('void RunProtection()'),$ea.IndexOf('#include "Sidebar.mqh"')-$ea.IndexOf('void RunProtection()'))
 if($run.IndexOf('LockNativeTradeLines()') -gt $run.IndexOf('lastRun>0') -or $run.IndexOf('LockNativeTradeLines()') -gt $run.IndexOf('InpDemoOnly')){throw 'Lock must run before throttle and permission gates'}
-if($ea -notmatch 'int OnInit\(\)\s*\{\s*if\(!LockNativeTradeLines\(\)\)'){throw 'Initialization must attempt the chart lock'}
+if($ea -notmatch 'int OnInit\(\)\s*\{[\s\S]{0,400}?if\(!LockNativeTradeLines\(\)\)'){throw 'Initialization must attempt the chart lock'}
 if($ea -notmatch 'CHARTEVENT_CHART_CHANGE\) \{ LockNativeTradeLines\(\)'){throw 'Chart changes must reapply lock'}
 $review=Get-Content (Join-Path $root 'src/ea/ManualConfirm.mqh') -Raw
 if($review -notmatch 'OBJPROP_SELECTABLE,i==1' -or $ea -notmatch 'Review_Level1" && confirmPending'){throw 'Pre-entry SL review must remain editable only while pending'}

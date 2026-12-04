@@ -1,3 +1,4 @@
+import os
 import sys
 import json
 import copy
@@ -18,14 +19,26 @@ def result(symbol='EURUSD', bias='BUY', lean=None, etype='policy', sign=1):
     return dict(instrument=dict(symbol=symbol), horizons=dict(day=h, week=dict(h, bias='WAIT', evidence=[])))
 
 
-def fake_mt5(drift_per_hour):
+def write_ea_heartbeat(folder, now, offset=0):
+    path = Path(folder) / 'MQL5' / 'Files' / 'AutoGuard-status.ini'
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text('State=ready\nLogin=123\nServer=Test\nUTC=%d\nBrokerTime=%d\n' % (now, now + offset), encoding='utf-8')
+    os.utime(path, (now, now))
+    return dict(
+        terminal_info=lambda: SimpleNamespace(data_path=folder),
+        account_info=lambda: SimpleNamespace(login=123, server='Test'),
+    )
+
+
+def fake_mt5(drift_per_hour, folder=None, now=None, offset=0):
     """Hourly bars from 20 days before T0 for 3 days after, with a fixed daily range and a constant drift."""
     bars, price = [], 1.1000
     for i in range(-20 * 24, 3 * 24 + 1):
         t = T0 + i * 3600
-        bars.append(dict(time=t, open=price, high=price + .0030, low=price - .0030, close=price + drift_per_hour))
+        bars.append(dict(time=t + offset, open=price, high=price + .0030, low=price - .0030, close=price + drift_per_hour))
         price += drift_per_hour
-    return SimpleNamespace(TIMEFRAME_H1=16385, copy_rates_range=lambda *a: bars)
+    extra = write_ea_heartbeat(folder, now, offset) if folder is not None and now is not None else {}
+    return SimpleNamespace(TIMEFRAME_H1=16385, copy_rates_range=lambda *a: bars, **extra)
 
 
 class CalibrationTests(unittest.TestCase):
@@ -114,7 +127,7 @@ class CalibrationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             c = cal.Calibration(d)
             c.log(result(bias='BUY'), T0)
-            self.assertEqual(c.resolve(fake_mt5(.0004), T0 + 86400 + 400), 1)   # day resolves, week still pending
+            self.assertEqual(c.resolve(fake_mt5(.0004, d, T0 + 86400 + 400), T0 + 86400 + 400), 1)   # day resolves, week still pending
             rep = c.report()
             self.assertEqual(rep['pending'], 1)
             self.assertEqual(rep['horizons']['day']['BUY']['hits'], 1)
@@ -125,20 +138,21 @@ class CalibrationTests(unittest.TestCase):
             c = cal.Calibration(d)
             c.log(result(symbol='A', bias='SELL'), T0)
             c.log(result(symbol='B', bias='WAIT', lean='BUY'), T0)
-            c.resolve(fake_mt5(.0004), T0 + 86400 + 400)
+            c.resolve(fake_mt5(.0004, d, T0 + 86400 + 400), T0 + 86400 + 400)
             rep = c.report()['horizons']['day']
             self.assertEqual(rep['SELL']['misses'], 1)
             self.assertEqual(rep['LEAN']['hits'], 1)
-            flat = cal.Calibration(tempfile.mkdtemp())
-            flat.log(result(bias='BUY'), T0); flat.resolve(fake_mt5(0), T0 + 86400 + 400)
-            self.assertEqual(flat.report()['horizons']['day']['BUY']['flat'], 1)
+            with tempfile.TemporaryDirectory() as d2:
+                flat = cal.Calibration(d2)
+                flat.log(result(bias='BUY'), T0); flat.resolve(fake_mt5(0, d2, T0 + 86400 + 400), T0 + 86400 + 400)
+                self.assertEqual(flat.report()['horizons']['day']['BUY']['flat'], 1)
 
     def test_unresolved_until_horizon_and_history_exist(self):
         with tempfile.TemporaryDirectory() as d:
             c = cal.Calibration(d)
             c.log(result(), T0)
-            self.assertEqual(c.resolve(fake_mt5(.0004), T0 + 3600), 0)
-            short = SimpleNamespace(TIMEFRAME_H1=1, copy_rates_range=lambda *a: [])
+            self.assertEqual(c.resolve(fake_mt5(.0004, d, T0 + 3600), T0 + 3600), 0)
+            short = SimpleNamespace(TIMEFRAME_H1=1, copy_rates_range=lambda *a: [], **write_ea_heartbeat(d, T0 + 86400 + 400))
             self.assertEqual(c.resolve(short, T0 + 86400 + 400), 0)
 
     def test_selected_outcomes_never_train_live_weights(self):

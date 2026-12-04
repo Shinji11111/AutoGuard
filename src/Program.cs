@@ -39,7 +39,8 @@ namespace AutoGuard
         ToolStripMenuItem installUpdateItem;
         MainForm form;
         SidebarForm sidebar;
-        bool wasRunning, keepWindow, launchedByApp, quitting;
+        bool wasRunning, keepWindow, launchedByApp;
+        volatile bool quitting;
         public DateTime LastBeat = DateTime.MinValue;   // last time the dashboard page polled the local API
         string lastSig = "";
         int tick;
@@ -660,12 +661,29 @@ namespace AutoGuard
 
         public bool InstallUpdate(out string error)
         {
+            return InstallUpdate(out error, false);
+        }
+
+        public bool InstallUpdate(out string error, bool deferExit)
+        {
             error = "";
             if (quitting) { error = "AutoGuard is already closing."; return false; }
             if (!Updater.StartInstall(Application.ExecutablePath, out error)) return false;
             quitting = true;
             Log.Write("Applying verified update and restarting AutoGuard (MT5 remains open)...");
-            ExitNow();
+            if (deferExit)
+            {
+                // Allow the HTTP 200 response to flush before Api.Stop() closes active sockets.
+                ThreadPool.QueueUserWorkItem(delegate
+                {
+                    Thread.Sleep(250);
+                    Post(delegate { ExitNow(); });
+                });
+            }
+            else
+            {
+                ExitNow();
+            }
             return true;
         }
 

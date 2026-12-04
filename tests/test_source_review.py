@@ -2,6 +2,7 @@ import csv
 import json
 import sys
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 from types import SimpleNamespace as NS
@@ -72,7 +73,7 @@ class SourceReviewTests(unittest.TestCase):
              patch.object(sheets_sync.time, 'sleep', side_effect=StopLoop):
             with self.assertRaises(StopLoop):
                 sheets_sync.loop({'sheets_url': 'unused', 'sheets_token': 'test'}, state,
-                                 {'123': {'balance': 100}}, dirty, analysis, folder)
+                                 {'123': {'balance': 100}}, dirty, threading.RLock(), analysis, folder)
 
     def test_sync_preserves_update_arriving_during_upload(self):
         with tempfile.TemporaryDirectory() as folder:

@@ -43,6 +43,7 @@ namespace AutoGuard
         static readonly object stateLock = new object();
         static UpdateSnapshot current = new UpdateSnapshot();
         static int checkBusy;
+        static int installBusy;
 
         public static UpdateSnapshot Current
         {
@@ -59,7 +60,8 @@ namespace AutoGuard
             }
             if (onChanged != null)
             {
-                try { onChanged(copy); } catch { }
+                try { onChanged(copy); }
+                catch (Exception ex) { Log.Write("Update notification callback failed: " + ex.Message); }
             }
         }
 
@@ -380,7 +382,8 @@ namespace AutoGuard
                     DownloadFile(exeUrl, part);
                     if (!VerifyBinary(part, expectedSha))
                     {
-                        try { File.Delete(part); } catch { }
+                        try { File.Delete(part); }
+                        catch (Exception ex) { Log.Write("Could not delete invalid update download: " + ex.Message); }
                         Publish(new UpdateSnapshot
                         {
                             State = "error",
@@ -462,7 +465,7 @@ namespace AutoGuard
             sb.AppendLine("}");
             sb.AppendLine("foreach ($p in Get-CimInstance Win32_Process -Filter \"Name='AutoGuard.exe'\" -ErrorAction SilentlyContinue) {");
             sb.AppendLine("    if ($p.ExecutablePath -and [string]::Equals($p.ExecutablePath, $target, [StringComparison]::OrdinalIgnoreCase)) {");
-            sb.AppendLine("        try { Stop-Process -Id $p.ProcessId -Force -ErrorAction SilentlyContinue } catch {}");
+            sb.AppendLine("        try { Stop-Process -Id $p.ProcessId -Force -ErrorAction SilentlyContinue } catch { Write-Verbose $_.Exception.Message }");
             sb.AppendLine("    }");
             sb.AppendLine("}");
             sb.AppendLine("Start-Sleep -Milliseconds 400");
@@ -491,14 +494,21 @@ namespace AutoGuard
         public static bool StartInstall(string targetExe, out string error)
         {
             error = "";
+            if (Interlocked.CompareExchange(ref installBusy, 1, 0) != 0)
+            {
+                error = "Update installation is already in progress.";
+                return false;
+            }
             UpdateSnapshot snap = Current;
             if (!snap.Ready || string.IsNullOrEmpty(snap.StagedPath) || string.IsNullOrEmpty(snap.ExpectedSha256))
             {
+                Interlocked.Exchange(ref installBusy, 0);
                 error = "No verified update is staged for installation.";
                 return false;
             }
             if (!VerifyBinary(snap.StagedPath, snap.ExpectedSha256))
             {
+                Interlocked.Exchange(ref installBusy, 0);
                 error = "Staged update binary failed verification; check for updates again.";
                 return false;
             }
@@ -525,6 +535,7 @@ namespace AutoGuard
             }
             catch (Exception ex)
             {
+                Interlocked.Exchange(ref installBusy, 0);
                 error = "Could not launch update installer: " + ex.Message;
                 return false;
             }

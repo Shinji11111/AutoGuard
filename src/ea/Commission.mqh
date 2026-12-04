@@ -107,7 +107,7 @@ double CommissionPerLot(string symbol,string &basis)
    if(!MathIsValidNumber(InpCommissionPerLot) || InpCommissionPerLot< -1) {basis="Invalid manual commission";return -1;}
    if(InpCommissionPerLot>=0) {basis="Manual round-turn commission/fees override";return InpCommissionPerLot;}
    if(!commissionReady || commissionIdentity!=CommissionIdentity())
-   {basis="Commission history loading; estimating 0.00/lot until ready (set InpCommissionPerLot to override)";return 0;}
+   {basis="Commission history loading; wait for completed history or set nonnegative InpCommissionPerLot override";return -1;}
    double detected=-1;
    long now=QuoteClock();
    for(int i=0;i<ArraySize(commissionLives);i++)
@@ -118,5 +118,5 @@ double CommissionPerLot(string symbol,string &basis)
          detected=MathMax(detected,life.costs/life.opened);
    }
    if(detected>=0) {basis="Validated recent completed lifecycle fees (30 days), maximum "+DoubleToString(detected,2)+" "+AccountInfoString(ACCOUNT_CURRENCY)+"/lot";return detected;}
-   basis="No completed 30-day symbol history; estimating 0.00/lot (set InpCommissionPerLot to override)";return 0;
+   basis="Unknown commission (no completed 30-day symbol history); wait for completed history or set nonnegative InpCommissionPerLot override";return -1;
 }

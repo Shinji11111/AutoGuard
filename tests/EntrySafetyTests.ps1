@@ -1,6 +1,8 @@
 $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $PSScriptRoot
+$quoteClock=(Get-Content (Join-Path $root 'src/ea/QuoteClock.mqh') -Raw).Replace('long QuoteClock(', 'static long QuoteClock(')
 $source=Get-Content -LiteralPath (Join-Path $root 'src/ea/EntrySafety.mqh') -Raw
+$source=$source.Replace('(datetime)','(long)')
 $source=[regex]::Replace($source,'(?m)^(string|bool|void) (\w+)\(','static $1 $2(')
 $source=$source.Replace('int entryFileLock=', 'static int entryFileLock=').Replace('string entryRequestToken=', 'static string entryRequestToken=')
 $source=$source.Replace('string &reason','ref string reason').Replace('string parts[];', 'string[] parts=null;')
@@ -40,7 +42,7 @@ static bool FileIsExist(string path,int flags){return files.ContainsKey(path);}
 static bool FileMove(string src,int flags,string dst,int mode){if(!moveOK)return false;files[dst]=files[src];files.Remove(src);return true;}
 static bool FileDelete(string path,int flags){return deleteOK&&files.Remove(path);}
 static long AccountInfoInteger(int k){return login;}static string AccountInfoString(int k){return server;}
-static long TimeGMT(){return now;}static long TimeTradeServer(){return now;}static ulong GetMicrosecondCount(){return (ulong)now*1000000;}static long ChartID(){return 42;}
+static long TimeGMT(){return now;}static long TimeCurrent(){return TimeTradeServer();}static long TimeTradeServer(){return now;}$quoteClock static ulong GetMicrosecondCount(){return (ulong)now*1000000;}static long ChartID(){return 42;}
 static string IntegerToString(long v){return v.ToString();}static string DoubleToString(double v,int digits){return v.ToString("F"+digits,CultureInfo.InvariantCulture);}
 static long StringToInteger(string s){long v;return long.TryParse(s,out v)?v:0;}static double StringToDouble(string s){double v;return double.TryParse(s,NumberStyles.Float,CultureInfo.InvariantCulture,out v)?v:0;}
 static int StringSplit(string s,char sep,ref string[] parts){parts=s.Split(sep);return parts.Length;}static int StringFind(string s,string text){return s.IndexOf(text,StringComparison.Ordinal);}

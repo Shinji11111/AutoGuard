@@ -10,11 +10,12 @@ using System;
 public static class LiveReviewFixture {
 static bool confirmPending=true,confirmValid=false;static ulong lastReview=0,now=100;
 static int confirmExpires=1000,local=100,confirmTimeframe=60;
-static string _Symbol="XAUUSD",confirmSymbol="XAUUSD",confirmMarketState="old",quote="new";
+static string _Symbol="XAUUSD",confirmSymbol="XAUUSD",confirmMarketState="old",quote="new",confirmPlanReason="";
+static double confirmEntry=100,confirmLots=0,confirmTP=108,confirmRisk=1,liveEntry=100;
 static int refreshes,published,drawn,cancelled;static bool acknowledged;
 static ulong GetTickCount64(){return now;}static int TimeLocal(){return local;}
 static int ChartPeriod(int chart){return 60;}
-static void RefreshPendingReview(){refreshes++;confirmMarketState=quote;}
+static void RefreshOpenReview(){refreshes++;confirmMarketState=quote;confirmEntry=liveEntry;}
 static void CancelEntryConfirmation(){cancelled++;confirmPending=false;}
 static void PublishSidebar(){published++;}static void DrawReviewChart(){drawn++;}static void ChartRedraw(){}
 $body
@@ -24,9 +25,10 @@ RefreshLiveReview();Check(published==1&&drawn==1&&!confirmValid,"Invalid zero-vo
 now=150;quote="next";RefreshLiveReview();Check(refreshes==1,"Burst ticks coalesce within 100 milliseconds");
 now=200;RefreshLiveReview();Check(published==2&&confirmMarketState==quote,"Next live quote publishes within 100 milliseconds");
 acknowledged=true;now=300;RefreshLiveReview();Check(acknowledged&&published==2,"Unchanged market retains acknowledgement without redundant publication");
-quote="changed";now=400;RefreshLiveReview();Check(acknowledged&&published==3,"Quote refresh publishes prices without clearing acknowledgement");
-local=1001;now=500;RefreshLiveReview();Check(cancelled==1&&published==4&&!confirmPending,"Expiry cancels and immediately publishes closure");
-now=600;RefreshLiveReview();Check(refreshes==4&&published==4,"Submitted or cancelled draft cannot refresh");
+liveEntry=101;now=400;RefreshLiveReview();Check(acknowledged&&published==3&&confirmEntry==101,"Quote-only entry move publishes without clearing acknowledgement");
+quote="changed";now=500;RefreshLiveReview();Check(acknowledged&&published==4,"Quote refresh publishes prices without clearing acknowledgement");
+local=1001;now=600;RefreshLiveReview();Check(cancelled==1&&published==5&&!confirmPending,"Expiry cancels and immediately publishes closure");
+now=700;RefreshLiveReview();Check(refreshes==5&&published==5,"Submitted or cancelled draft cannot refresh");
 }}
 "@
 [LiveReviewFixture]::Run()

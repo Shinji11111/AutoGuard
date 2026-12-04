@@ -1,6 +1,6 @@
 # AutoGuard live rulebook
 
-Rules 2026-12-04.1 | protocol 3 | build 4.81
+Rules 2026-12-04.1 | protocol 3 | build 4.82
 
 Generated from `src/tracker/live_rules.json`; research settings do not override live rules.
 

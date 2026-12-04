@@ -1,6 +1,6 @@
 // Manual chart entries with account-wide entry guard and ATR protection.
 #property strict
-#property version "4.81"
+#property version "4.82"
 #include "RuleStamp.mqh"
 #include <Trade/Trade.mqh>
 #define AUTOGUARD_HISTORY_CANDLES 2000
@@ -1074,7 +1074,7 @@ int OnInit()
    UpdatePanel();
    if(!EventSetMillisecondTimer(100)) return INIT_FAILED;
    Report("waiting","AutoGuard loaded; checking trading permissions");
-   Print("AutoGuard 4.79 loaded; mobile-origin positions left untouched; durable order reconciliation; maximum 2 entries per UTC day; 1-hour cooldown after first net loss; second risk aims for half first qualifying net win; minimum lot exception capped at full net win; native trade-line drag locked; 25% TP reduces original stop distance by 75%; 50% TP trigger, entry +5% TP distance profit lock; automatic lots; fixed target R=",2.0," DemoOnly=",InpDemoOnly);
+   Print("AutoGuard ",AUTOGUARD_BUILD_ID," loaded; mobile-origin positions left untouched; durable order reconciliation; unlimited daily entries; 1-hour cooldown after first net loss; next trade after qualifying win aims for half previous net win; minimum lot exception capped at full net win; native trade-line drag locked; 25% TP reduces original stop distance by 75%; 50% TP trigger, entry +5% TP distance profit lock; automatic lots; fixed target R=",2.0," DemoOnly=",InpDemoOnly);
    return INIT_SUCCEEDED;
 }
 void OnChartEvent(const int id,const long &lparam,const double &dparam,const string &sparam)
@@ -1114,23 +1114,48 @@ void OnChartEvent(const int id,const long &lparam,const double &dparam,const str
       ReviewEntry(buy,true);
    }
 }
+void RefreshLiveReview()
+{
+   if(!confirmPending) return;
+   static ulong lastReview=0;
+   ulong now=GetTickCount64();
+   if(lastReview>0 && now-lastReview<100) return;
+   lastReview=now;
+   if(TimeLocal()>confirmExpires || _Symbol!=confirmSymbol || (ENUM_TIMEFRAMES)ChartPeriod(0)!=confirmTimeframe)
+   {
+      CancelEntryConfirmation();
+      PublishSidebar();
+      ChartRedraw();
+      return;
+   }
+   bool wasValid=confirmValid;
+   double wasEntry=confirmEntry,wasLots=confirmLots,wasTP=confirmTP,wasRisk=confirmRisk;
+   string wasReason=confirmPlanReason,wasMarket=confirmMarketState;
+   RefreshOpenReview();
+   bool changed=wasValid!=confirmValid || wasEntry!=confirmEntry || wasLots!=confirmLots ||
+      wasTP!=confirmTP || wasRisk!=confirmRisk || wasReason!=confirmPlanReason || wasMarket!=confirmMarketState;
+   if(!changed) return;
+   DrawReviewChart();
+   PublishSidebar();
+   ChartRedraw();
+}
 void OnTimer()
 {
    RecoverOrphanLabCharts();
    PollLabControls();
-   RunProtection();
+   RunProtection(); PollSidebarCommands(); RefreshLiveReview();
+   RefreshCommissionIndex();
    if(!zonesReady)
    {
       UpdateZones();
       if(zonesReady) { UpdatePanel(); ChartRedraw(0); }
    }
-   PollSidebarCommands(); RefreshCommissionIndex();
    static ulong lastCopy=0;
    ulong now=GetTickCount64();
    if(lastCopy==0 || now-lastCopy>=1000) { lastCopy=now; PollAccountCopy(); RunProtection(); }
    PollLabReplay();
 }
-void OnTick() { RunProtection(); }
+void OnTick() { RunProtection(); RefreshLiveReview(); }
 void OnDeinit(const int reason)
 {
    EventKillTimer();

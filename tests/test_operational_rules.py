@@ -78,6 +78,23 @@ class OperationalRulesTests(unittest.TestCase):
         history[0]['tp']=80;history[1]['tp']=0
         self.assertEqual(evaluate(300,history)['first_win'],20)
 
+    def test_weighted_partial_exit_and_prior_day_inout(self):
+        day=86400*100
+        partial=[deal(1,1,day+10,0,1.0,price=100),
+                 deal(2,1,day+20,1,0.9,profit=90,price=118,reason=0),
+                 deal(3,1,day+30,1,0.1,profit=5,price=101,reason=4)]
+        state=evaluate(day+40,partial)
+        self.assertTrue(state['allowed'])
+        self.assertEqual(state['trades'],1)
+        self.assertEqual(state['first_win'],95)
+        inout=[dict(ticket=1,position_id=50,time=day-60,entry=2,type=1,volume=3.0,price=100.0,tp=80.0,profit=0,commission=0,swap=0,fee=0,reason=0),
+               dict(ticket=2,position_id=50,time=day+30,entry=1,type=0,volume=2.0,price=90.0,tp=80.0,profit=20.0,commission=0,swap=0,fee=0,reason=0)]
+        state_io=evaluate(day+40,inout)
+        self.assertTrue(state_io['allowed'])
+        self.assertEqual(state_io['trades'],0)
+        self.assertEqual(state_io['first_win'],0)
+        self.assertEqual(state_io['cooldown_until'],0)
+
     def test_replay_ohlc_ambiguity_and_version(self):
         result=replay({'events':[dict(time=100,kind='ohlc')]})
         self.assertIn('ambiguous',result['events'][0]);self.assertEqual(result['rules_version'],SPEC['rules_version'])

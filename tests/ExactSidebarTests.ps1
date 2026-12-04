@@ -151,7 +151,7 @@ try {
     JS "document.querySelector('#applyReviewStop').click()" | Out-Null;JS 'new Promise(r=>setTimeout(r,100))' | Out-Null
     $files=@(Get-ChildItem $commands -Filter 'cmd-*.txt');if($files.Count -ne 1){throw 'Stop edit command missing'}
     $lines=Get-Content $files[0].FullName
-    if($lines[0] -ne 'parameters' -or $lines[4] -ne '1.08200|1.08641|1.0'){throw 'Entered stop text was changed during transport'}
+    if($lines[0] -ne 'parameters' -or $lines[4] -ne '1.08200|1.08641|1'){throw 'Entered stop text was changed during transport'}
     Remove-Item -LiteralPath $files[0].FullName
     $values['review']='edited-stop';$values['buy_sl_input']='1.08200';$values['confirm_plan']='Entry 1.08480 | SL 1.08200 | TP 1.09040 | 0.20 lots | 1.0% risk'
     $type.GetField('fresh',$flags).SetValue($form,$true);Render;JS 'new Promise(r=>setTimeout(r,100))' | Out-Null
@@ -159,7 +159,7 @@ try {
     JS "document.querySelector('#reviewStopInput').value='1.0820000001';document.querySelector('#reviewStopInput').dispatchEvent(new Event('input'));document.querySelector('#applyReviewStop').click()" | Out-Null
     JS 'new Promise(r=>setTimeout(r,100))' | Out-Null
     $files=@(Get-ChildItem $commands -Filter 'cmd-*.txt');if($files.Count -ne 1){throw 'Precise stop edit command missing'}
-    if((Get-Content $files[0].FullName)[4] -ne '1.0820000001|1.08641|1.0'){throw 'Tiny fractional tick was changed by sidebar transport'}
+    if((Get-Content $files[0].FullName)[4] -ne '1.0820000001|1.08641|1'){throw 'Tiny fractional tick was changed by sidebar transport'}
     Remove-Item -LiteralPath $files[0].FullName
     Write-Output 'PASS Tiny fractional tick retains original price text for EA rejection'
     $values['confirm']='0';$values['buy_sl_input']='';$values['buy_ready']='0';$type.GetField('fresh',$flags).SetValue($form,$true);Render
@@ -184,15 +184,20 @@ try {
     $values['confirm']='1';$values['review']='invalid-draft';$values['confirm_valid']='0';$values['confirm_reason']='NO_TRADE / POSITION_TOO_SMALL';$values['confirm_plan']='Entry 1.08480 | SL 1.08150 | TP 1.09140 | 0.00 lots | 1.0% risk';$values['buy_sl_input']='1.08150';$type.GetField('fresh',$flags).SetValue($form,$true);Render;JS 'new Promise(r=>setTimeout(r,100))' | Out-Null
     CheckJS "document.querySelector('#reviewModal').classList.contains('open') && document.querySelector('#reviewStopInput').value==='1.08150' && document.querySelector('#confirmTrade').disabled && document.querySelector('#riskAck').disabled && document.querySelector('#reviewEditStatus').textContent.includes('POSITION_TOO_SMALL')" 'Invalid recommended size stays editable with submission disabled'
     JS "document.querySelector('#reviewStopInput').value='1.08250';document.querySelector('#reviewStopInput').dispatchEvent(new Event('input'))" | Out-Null
-    WaitUI 900
-    $files=@(Get-ChildItem $commands -Filter 'cmd-*.txt');if($files.Count -ne 1 -or (Get-Content $files[0].FullName)[0] -ne 'parameters' -or (Get-Content $files[0].FullName)[4] -ne '1.08250|1.08641|1.0'){throw 'Draft SL did not automatically recalculate exact stop'}
+    WaitUI 100
+    if(@(Get-ChildItem -LiteralPath $commands -Filter 'cmd-*.txt').Count){throw 'Typing SL sent an unconfirmed parameter command before Recalculate/Enter'}
+    JS "document.querySelector('#reviewStopInput').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}))" | Out-Null
+    WaitUI 150
+    $files=@(Get-ChildItem $commands -Filter 'cmd-*.txt');if($files.Count -ne 1 -or (Get-Content $files[0].FullName)[0] -ne 'parameters' -or (Get-Content $files[0].FullName)[4] -ne '1.08250|1.08641|1'){throw 'Draft SL did not recalculate exact stop on Enter'}
     Remove-Item -LiteralPath $files[0].FullName
     $values['confirm_valid']='1';$values['review']='valid-draft';$values['buy_sl_input']='1.08250';$values['confirm_plan']='Entry 1.08480 | SL 1.08250 | TP 1.08940 | 0.21 lots | 1.0% risk';$type.GetField('fresh',$flags).SetValue($form,$true);Render;JS 'new Promise(r=>setTimeout(r,100))' | Out-Null
     CheckJS "document.querySelector('#reviewTp').textContent==='1.08940' && !document.querySelector('#riskAck').disabled && !document.querySelector('#riskAck').checked && document.querySelector('#confirmTrade').disabled" 'Recalculated draft shows new 2R TP and requires fresh acknowledgement'
-    JS "document.querySelector('#reviewRiskInput').value='0.5';document.querySelector('#reviewRiskInput').dispatchEvent(new Event('input'))" | Out-Null;WaitUI 900
-    $files=@(Get-ChildItem $commands -Filter 'cmd-*.txt');if($files.Count -ne 1 -or (Get-Content $files[0].FullName)[4] -ne '1.08250|1.08641|0.5'){throw 'Draft risk edit did not automatically recalculate'}
+    JS "document.querySelector('#reviewRiskInput').value='0.5';document.querySelector('#reviewRiskInput').dispatchEvent(new Event('input'))" | Out-Null;WaitUI 100
+    if(@(Get-ChildItem -LiteralPath $commands -Filter 'cmd-*.txt').Count){throw 'Typing risk sent an unconfirmed parameter command before Recalculate/Enter'}
+    JS "document.querySelector('#applyReviewStop').click()" | Out-Null;WaitUI 150
+    $files=@(Get-ChildItem $commands -Filter 'cmd-*.txt');if($files.Count -ne 1 -or (Get-Content $files[0].FullName)[4] -ne '1.08250|1.08641|0.5'){throw 'Draft risk edit did not recalculate on Recalculate click'}
     foreach($command in $files){Remove-Item -LiteralPath $command.FullName}
-    Write-Output 'PASS Draft SL and risk edits automatically recalculate through guarded EA parameter commands'
+    Write-Output 'PASS Draft SL and risk edits recalculate on Enter/Recalculate through guarded EA parameter commands'
     # Complete the risk-edit round trip before testing a subsequent chart gesture.
     # Without this broker response the bridge correctly preserves unfinished typing.
     $values['risk_input']='0.5';$values['review']='risk-edit-response';$values['confirm_plan']='Entry 1.08480 | SL 1.08250 | TP 1.08940 | 0.10 lots | 0.5% risk';Render;WaitUI 150

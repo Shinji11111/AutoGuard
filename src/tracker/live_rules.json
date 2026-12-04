@@ -1,7 +1,7 @@
 {
   "rules_version": "2026-12-04.1",
   "protocol_version": "3",
-  "build_id": "4.81",
+  "build_id": "4.82",
   "entry": {
     "authority": "manual acknowledgement only; AI and news never gate execution",
     "day_boundary": "00:00 UTC / 08:00 PH",

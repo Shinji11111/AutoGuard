@@ -5,7 +5,7 @@ $source=Get-Content (Join-Path $root 'src/ea/StopLock.mqh') -Raw
 $source=$source.Replace('double &lease','ref double lease').Replace('AcquireProtectionLease(lease)','AcquireProtectionLease(ref lease)')
 $source=[regex]::Replace($source,'(?m)^(int protectionHandle|long protectionFence)','$0_PLACEHOLDER')
 $source=$source.Replace('int protectionHandle_PLACEHOLDER','static int protectionHandle').Replace('long protectionFence_PLACEHOLDER','static long protectionFence')
-$source=[regex]::Replace($source,'(?m)^(string|double|bool|void) (\w+)\(','static $1 $2(')
+$source=[regex]::Replace($source,'(?m)^(string|double|bool|void|PositionOriginState) (\w+)\(','static $1 $2(')
 $source=$source.Replace('uint ','uint ').Replace('Print("STOP LOCK: restored committed SL for #",ticket);','Print("restored");')
 $source=$source.Replace('MqlTick tick;','MqlTick tick=new MqlTick();').Replace('SymbolInfoTick(symbol,tick)','SymbolInfoTick(symbol,ref tick)')
 Add-Type -TypeDefinition @"
@@ -13,6 +13,7 @@ using System; using System.Collections.Generic;
 public static class StopLockFixture {
 const int POSITION_IDENTIFIER=1,POSITION_TYPE=2,POSITION_TYPE_BUY=0,POSITION_SYMBOL=3,POSITION_SL=4,POSITION_TP=5,POSITION_PRICE_OPEN=6;
 const int POSITION_REASON=8,POSITION_REASON_CLIENT=0,POSITION_REASON_MOBILE=1,POSITION_REASON_WEB=2,POSITION_REASON_EXPERT=3;
+const PositionOriginState ORIGIN_ALLOWED=PositionOriginState.ORIGIN_ALLOWED,ORIGIN_MOBILE=PositionOriginState.ORIGIN_MOBILE,ORIGIN_UNKNOWN=PositionOriginState.ORIGIN_UNKNOWN;
 static int origin=POSITION_REASON_EXPERT,metadataError=0;static bool originAvailable=true;
 static void ResetLastError(){metadataError=0;}static int GetLastError(){return metadataError;}
 const int ACCOUNT_MARGIN_MODE=1,ACCOUNT_MARGIN_MODE_RETAIL_HEDGING=2,DEAL_ENTRY=1,DEAL_REASON=2,DEAL_ENTRY_IN=0,DEAL_ENTRY_INOUT=2,DEAL_REASON_MOBILE=1;
@@ -24,7 +25,7 @@ static long HistoryDealGetInteger(ulong deal,int key){return key==DEAL_TYPE?0:ke
 static double HistoryDealGetDouble(ulong deal,int key){return 1;}
 const int FILE_COMMON=64,FILE_BIN=128,SEEK_SET=0,ACCOUNT_SERVER=2,ACCOUNT_LOGIN=3;
 static string AccountInfoString(int key){return "Broker";}
-static int StringLen(string value){return value.Length;}static int StringGetCharacter(string value,int i){return value[i];}static string StringFormat(string format,int value){return value.ToString("x4");}
+static int StringLen(string value){return value.Length;}static int StringGetCharacter(string value,int i){return value[i];}static string StringFormat(string format,int value){return value.ToString("x4");}static string StringFormat(string format,uint a,uint b){return a.ToString("x8")+b.ToString("x8");}static string StringSubstr(string text,int start){return text.Substring(start);}static int StringFind(string text,string part){return text.IndexOf(part,StringComparison.Ordinal);}
 static long StringToInteger(string value){long number;return long.TryParse(value,out number)?number:0;}
 static bool FileDelete(string path,int flags){return persist&&files.Remove(Normal(path));}
 static bool ownerBlocked=false;static int readColumn=0;static long epoch=0;static Dictionary<int,string> handles=new Dictionary<int,string>();static int handleNext=0;
@@ -32,7 +33,7 @@ static string Normal(string p){return p.Substring(p.LastIndexOf('\\')+1);}
 static int FileOpen(string path,int mode){return FileOpen(path,mode,',');}
 static long FileSize(int handle){return epoch==0?0:8;}static long FileReadLong(int handle){return epoch;}static void FileWriteLong(int handle,long value){epoch=value;}static void FileSeek(int handle,long at,int origin){}
 
-const int FILE_READ=1,FILE_WRITE=2,FILE_CSV=4,FILE_ANSI=8,FILE_SHARE_READ=16,INVALID_HANDLE=-1,FILE_REWRITE=32;
+const int FILE_READ=1,FILE_WRITE=2,FILE_CSV=4,FILE_ANSI=8,FILE_SHARE_READ=16,INVALID_HANDLE=-1,FILE_REWRITE=32,FILE_SHARE_WRITE=256;
 const int ORDER_POSITION_ID=1,ORDER_STATE=2,ORDER_STATE_FILLED=1,ORDER_STATE_PARTIAL=2,ORDER_SL=3;
 const uint TRADE_RETCODE_DONE=1,TRADE_RETCODE_NO_CHANGES=2;
 static Dictionary<string,double> globals=new Dictionary<string,double>();static Dictionary<string,string> files=new Dictionary<string,string>();
@@ -50,6 +51,7 @@ static bool GlobalVariableTemp(string k){globals[k]=0;return true;}
 static bool GlobalVariableSetOnCondition(string k,double value,double expected){if(globals[k]!=expected)return false;globals[k]=value;return true;}
 static int FileOpen(string p,int mode,char delimiter){p=Normal(p);file=p;readColumn=0;if(p=="owner.bin"&&ownerBlocked)return -1;if(!persist||((mode&FILE_READ)!=0&&(mode&FILE_WRITE)==0&&!files.ContainsKey(p)))return -1;handles[++handleNext]=p;return handleNext;}
 static bool FileIsExist(string p,int flags=0){p=Normal(p);return p=="migration.complete"||files.ContainsKey(p);}static bool FileMove(string a,int flags,string b,int rewrite){if(!persist)return false;a=Normal(a);b=Normal(b);files[b]=corruptWrite?"0":files[a];files.Remove(a);return true;}
+static bool FileCopy(string src,int sflags,string dst,int dflags){if(!persist)return false;src=Normal(src);dst=Normal(dst);if(!files.ContainsKey(src)&&src!="migration.complete")return false;files[dst]=files.ContainsKey(src)?files[src]:"1";return true;}
 static string FileReadString(int f){var columns=files[handles[f]].Split(',');return readColumn<columns.Length?columns[readColumn++]:"";}static uint FileWrite(int f,params string[] values){files[handles[f]]=string.Join(",",values);return 1;}
 static void FileFlush(int f){}static void FileClose(int f){}static double StringToDouble(string s){double value;return double.TryParse(s,out value)?value:0;}
 static string DoubleToString(double d,int precision){return d.ToString("R");}static string IntegerToString(long d){return d.ToString();}

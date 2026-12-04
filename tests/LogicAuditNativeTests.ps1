@@ -89,7 +89,7 @@ foreach($local in @($localA,$localB)){New-Item -ItemType Directory -Path $local 
 [IO.File]::WriteAllText((Join-Path $localA ($stem+'profitSL5.csv')),'100.4')
 $prepare.Invoke($null,[object[]]@($login,$server,[string[]]@($localA,$localB))) | Out-Null
 $shared=$directory.Invoke($null,@($login,$server))
-Check ([IO.File]::ReadAllText((Join-Path $shared ($stem+'profitSL5.csv'))).StartsWith('100.4,1,1')) 'Migration retains accepted profit authority across terminal-local stores'
+Check ([IO.File]::ReadAllText((Join-Path $shared '42.profitSL5.csv')).StartsWith('100.4,1,1')) 'Migration retains accepted profit authority across terminal-local stores'
 Check ([IO.File]::ReadAllText((Join-Path $localA ($stem+'profitSL5.csv'))) -eq '100.4') 'Migration preserves legacy source records'
 $owner=[IO.File]::Open((Join-Path $shared 'owner.bin'),[IO.FileMode]::Open,[IO.FileAccess]::ReadWrite,[IO.FileShare]::None)
 try{$rejected=$false;try{$prepare.Invoke($null,[object[]]@($login,$server,[string[]]@($localA,$localB))) | Out-Null}catch{$rejected=$true};Check $rejected 'Migration cannot race an account protection owner'}finally{$owner.Dispose()}

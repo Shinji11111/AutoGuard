@@ -2,12 +2,12 @@ $ErrorActionPreference='Stop'
 $source=Get-Content (Join-Path $PSScriptRoot '..\src\ea\Commission.mqh') -Raw
 $source=[regex]::Replace($source,'(?<=\{ |; )(long|double|bool|string) ([^;{}]+);','public $1 $2;')
 $source=$source.Replace('CommissionLife commissionLives[];','static CommissionLife[] commissionLives=new CommissionLife[0];').Replace('long commissionQueue[];','static long[] commissionQueue=new long[0];')
-$source=[regex]::Replace($source,'(?m)^(int|bool|string) (commission[^;]+);','static $1 $2;')
+$source=[regex]::Replace($source,'(?m)^(int|bool|string|ulong) (commission[^;]+);','static $1 $2;')
 $source=[regex]::Replace($source,'(?m)^(string|void|bool|double) (\w+)\(','static $1 $2(')
 $source=$source.Replace('string &basis','out string basis').Replace('CommissionLife &life','ref CommissionLife life').Replace('CommissionLife life;','CommissionLife life=new CommissionLife();').Replace('ReadCommissionLife(id,life)','ReadCommissionLife(id,ref life)')
 $source=$source.Replace('long ids[];','long[] ids=new long[0];').Replace('ArraySort(ids)','Array.Sort(ids)')
 foreach($array in @('ids','commissionLives','commissionQueue')){$source=$source.Replace('ArraySize('+$array+')',$array+'.Length').Replace('ArrayResize('+$array+',','Array.Resize(ref '+$array+',')}
-$source=$source.Replace('count+1,1024)','count+1)').Replace('ulong deal=HistoryDealGetTicket(i);','int deal=HistoryDealGetTicket(i);').Replace('MathAbs(','Math.Abs(').Replace('MathMax(','Math.Max(')
+$source=$source.Replace('count+1,1024)','count+1)').Replace('ulong deal=HistoryDealGetTicket(i);','int deal=HistoryDealGetTicket(i);').Replace('(datetime)','(long)').Replace('MathAbs(','Math.Abs(').Replace('MathMax(','Math.Max(')
 $code=@"
 using System;
 public static class CommissionTests {
@@ -26,6 +26,9 @@ static Deal[] Selected(){return Array.FindAll(Deals,d=>selected==0||d.Id==select
 static string IntegerToString(long value){return value.ToString();}
 static double Detect(string symbol,out string basis){InvalidateCommission();for(int i=0;i<Deals.Length+3&&!commissionReady;i++)RefreshCommissionIndex();return CommissionPerLot(symbol,out basis);}
 static long TimeTradeServer() { return 10000000; }
+static long QuoteClock() { return TimeTradeServer(); }
+static ulong GetTickCount64() { return 1000; }
+static void Print(params object[] s) {}
 static int HistoryDealsTotal() { return Selected().Length; }
 static int HistoryDealGetTicket(int i) { return i+1; }
 static string HistoryDealGetString(int i,int field) { return Selected()[i-1].Symbol; }

@@ -30,22 +30,26 @@ def evaluate(now, deals, open_ids=(), pending_orders=0, currency_digits=2):
             if any(d['entry']==2 and d['time']>=start for d in fills):
                 raise ValueError('Netting reversal today: cost allocation ambiguous')
             ins=[d for d in fills if d['entry']==0]
+            prior_inouts=[d for d in fills if d['entry']==2 and d['time']<start]
             outs=[d for d in fills if d['entry'] in (1,3)]
-            if not ins:
+            if not ins and not prior_inouts:
                 raise ValueError('Opening history unavailable')
             for d in fills:
                 if not math.isfinite(d['volume']) or d['volume']<=0:
                     raise ValueError('Invalid broker volume')
-            opened=ins[0]['time']
+            opening_fills=sorted(ins+prior_inouts,key=lambda d:(d['time'],d['ticket']))
+            opened=opening_fills[0]['time']
             if opened>=start:
                 result['trades']+=1
-                openings.append(ins[0])
+                openings.append(opening_fills[0])
             if pid in open_ids: continue
             balance=math.fsum(d['volume']*(1 if d['type']==0 else -1) for d in fills)
-            if not outs or round(balance,8)!=0:
+            if not outs or (not prior_inouts and round(balance,8)!=0):
                 raise ValueError('Incomplete completed-position history')
             net=math.fsum(d.get(k,0) for d in rows for k in ('profit','commission','swap','fee'))
             if not math.isfinite(net): raise ValueError('Invalid lifecycle costs')
+            if opened<start:
+                continue
             volume=math.fsum(d['volume'] for d in ins)
             entry=math.fsum(d['price']*d['volume'] for d in ins)/volume
             exit_target = outs[-1].get('tp') or 0
@@ -54,10 +58,13 @@ def evaluate(now, deals, open_ids=(), pending_orders=0, currency_digits=2):
                 target = 0
             sign=1 if ins[0]['type']==0 else -1
             distance=sign*(target-entry)
-            progress=sign*(outs[-1]['price']-entry)
+            exit_volume=math.fsum(d['volume'] for d in outs)
+            exit_price=math.fsum(d['price']*d['volume'] for d in outs)/exit_volume
+            protected_exit=exit_volume>0 and all(d.get('reason')==4 for d in outs)
+            progress=sign*(exit_price-entry)
             qualifying=(round(net,currency_digits)>0 and math.isfinite(target) and target>0 and distance>0 and
-                        progress>distance*.05+distance*1e-8 and outs[-1].get('reason')!=4)
-            completed.append(dict(open=opened,ticket=ins[0]['ticket'],close=outs[-1]['time'],net=net,qualifying=qualifying))
+                        progress>distance*.05+distance*1e-8 and not protected_exit)
+            completed.append(dict(open=opened,ticket=opening_fills[0]['ticket'],close=outs[-1]['time'],net=net,qualifying=qualifying))
         # The first OPENED lifecycle determines the first-loss 1-hour cooldown.
         # The immediately preceding completed lifecycle opened today sets any 50% win cap.
         first=min(openings,key=lambda d:(d['time'],d['ticket'])) if openings else None

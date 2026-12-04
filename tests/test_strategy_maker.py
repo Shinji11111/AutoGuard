@@ -164,8 +164,11 @@ class Interpretation(unittest.TestCase):
             self.assertEqual(worker.requests_today,2)
             self.assertEqual(worker.tokens,30)
             self.assertEqual([c.args[1]['report'] for c in client.call_args_list],['FULL report','COMPACT report'])
-            self.assertTrue(all(c.args[3]==news_advisor.SYSTEM for c in client.call_args_list))
-            from strategy_maker.ai.interpret import INSTRUCTION, RULES_INSTRUCTION
+            from strategy_maker.ai.interpret import SYSTEM, INSTRUCTION, RULES_INSTRUCTION
+            self.assertTrue(all(c.args[3]==SYSTEM for c in client.call_args_list))
+            self.assertNotEqual(SYSTEM, news_advisor.SYSTEM)
+            self.assertIn('untrusted evidence', SYSTEM)
+            self.assertIn('Never authorize', SYSTEM)
             self.assertTrue(all(c.args[1]['instruction']==INSTRUCTION+'\n\n'+RULES_INSTRUCTION for c in client.call_args_list))
             self.assertTrue(all('rules' in c.args[2]['properties'] for c in client.call_args_list))
             self.assertNotIn('fixture-credential',Path(worker.path).read_text())

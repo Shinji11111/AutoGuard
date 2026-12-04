@@ -1,7 +1,7 @@
 # AutoGuard Comprehensive Project Review
 
 Last updated: 2026-12-04  
-Current stamps: Build `4.81` (`src/Core.cs`, `src/ea/RuleStamp.mqh`), Rules `2026-12-04.1`, Protocol `3`
+Current stamps: Build `4.82` (`src/Core.cs`, `src/ea/RuleStamp.mqh`), Rules `2026-12-04.1`, Protocol `3`
 
 > **Mandatory Graphify-First Workflow (Save Tokens):**
 > 1. **Before editing:** Query Graphify first (`graphify-out/graph.json` via MCP `graphify` tools `query_graph` / `get_node` / `get_neighbors` / `shortest_path` or `graphify query "<topic>"`) instead of reading full docs or grepping broadly. Open only the specific files/lines needed.
@@ -149,7 +149,7 @@ All authoritative rules live in `AGENTS.md` and `src/tracker/live_rules.json` (r
   ```powershell
   python tests\generate_rulebook.py --check
   ```
-- **Python unit & integration suite** (49 modules, 470 tests):
+- **Python unit & integration suite** (49 modules, 483 tests):
   ```powershell
   python -m unittest discover -s tests -p "test_*.py"
   ```
@@ -171,22 +171,23 @@ All authoritative rules live in `AGENTS.md` and `src/tracker/live_rules.json` (r
 
 Track and resolve these deliberately when working in their areas:
 
-1. **EA dynamic draft refresh drift (`AutoGuard.mq5` / `ManualConfirm.mqh`, introduced in the 2026-11-24 15:18 edit):**
-   - `RefreshLiveReview()` in `src/ea/AutoGuard.mq5` and `RefreshPendingReview()` in `src/ea/ManualConfirm.mqh` are currently absent, leaving `confirmMarketState` unused in `ManualConfirm.mqh` and causing `tests/LiveReviewTests.ps1` and `tests/ManualProtectionTests.ps1` (both in `RunReleaseRegression.ps1`) to fail on `IndexOf`.
-   - Clarify with the user before changing live EA behavior whether dynamic quote refresh during review should be restored or those two tests updated to a new contract.
-2. **Minor EA log string & readiness boilerplate:**
-   - `src/ea/AutoGuard.mq5:1017` prints hardcoded `"AutoGuard 4.79 loaded; ..."` instead of `AUTOGUARD_BUILD_ID` (`"4.80"`).
+1. **EA 100 ms live review fast-path (`AutoGuard.mq5` vs `ManualConfirm.mqh`):** *(Resolved in `4.82`)*
+   - `RefreshLiveReview()` (100 ms coalesced fast-path in `OnTick()` / `OnTimer()` calling `RefreshOpenReview()` and suppressing redundant `PublishSidebar()` writes when quote/review state is unchanged) has been restored in `src/ea/AutoGuard.mq5`, and `tests/LiveReviewTests.ps1` passes.
+2. **Unknown-commission fallback mismatch (`src/ea/Commission.mqh` vs `live_rules.json` / `RULEBOOK.md` / `costs.py`):** *(Resolved in `4.82`)*
+   - `src/ea/Commission.mqh` lines 110 & 121 now fail closed with `-1` when commission history is loading or missing/stale within 30 days, matching `src/tracker/live_rules.json`, `RULEBOOK.md`, `OPERATIONAL_TOOLS.md`, `src/tracker/costs.py`, and `tests/CommissionTests.ps1`.
+3. **Minor EA readiness boilerplate:** *(L1077 log string resolved in `4.82`)*
+   - `src/ea/AutoGuard.mq5` startup `Print(...)` now uses `AUTOGUARD_BUILD_ID` (`"4.82"`) and reflects unlimited daily entries.
    - `src/ea/Readiness.mqh:3-18` retains 5 legacy boilerplate slots (`1, 5, 6, 7, 8`) with identical `"Manual entry: user stop price / automatic balance-risk sizing"` strings.
-3. **Uncalled production HTTP/helper endpoints (kept intentionally or for tests):**
+4. **Uncalled production HTTP/helper endpoints (kept intentionally or for tests):**
    - `GET /api/news/ai` (`src/tracker/tracker.py:649` -> `Research.news_ai_audit`) has no dashboard caller (manual inspection endpoint).
    - `MultiAccount.CompleteBrokerSetup` (`src/MultiAccount.cs`), `POST /api/sheets-preview`, `live_rules.protection_stop`, `WebSidebar.CaptureImage`, and `strategy_maker/report/schema.json` are exercised by test suites.
    - `sizing.estimate(..., regime='NORMAL', reward_r=2.)` retains `regime` and `reward_r` parameters intentionally for backward-compatible API validation while enforcing `NORMAL` / `2.0`.
    - `news_calibration.py:272` `weights()` intentionally returns `{}` (`adaptive_weights=False`).
-4. **Non-regenerated test fixture in `build-output/`:**
+5. **Non-regenerated test fixture in `build-output/`:**
    - `build-output/structure-audit-shoulder-fixtures.json` is required by `tests/ShoulderParityTests.ps1` and has no generator script; do not delete it.
    - `build-output/lab-test-temp/` must exist as an empty directory for `test_lab_replay.py` and `lab_preview_server.py`.
    - `build-output/MetaEditor64.exe` and `build-output/compiler/` are required by `tests/CompileEA.ps1`.
-5. **Stale setup version string:** `OTHER_PC_SETUP.txt` still mentions older `4.79`/`4.80` release names; `deliver.ps1` and `publish-release.ps1` target `4.81`.
+6. **Stale setup version string:** `OTHER_PC_SETUP.txt` still mentions older `4.79`/`4.80` release names; `deliver.ps1` and `publish-release.ps1` target `4.82`.
 
 ---
 

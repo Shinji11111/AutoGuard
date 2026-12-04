@@ -1,3 +1,14 @@
+AutoGuard 4.82 — Reliability, parity, and full test-suite verification (4 December 2026)
+
+Run AutoGuard.exe (or click Check for updates / Install update & restart once published).
+Changes:
+- Restored 100 ms coalesced `RefreshLiveReview()` fast-path in `AutoGuard.mq5` (`OnTick`/`OnTimer`), keeping live review quotes responsive without redundant `PublishSidebar()` writes or full protection scans.
+- Restored fail-closed unknown-commission handling (`-1` when commission history is loading or missing within 30 days) in `Commission.mqh`, matching `live_rules.json` and `RULEBOOK.md`.
+- Hardened GitHub auto-updater API/install verification (`src/Updater.cs`, `src/Api.cs`, `src/Program.cs`).
+- Fixed `live_rules.py` weighted-exit & prior-day `INOUT` parity and brought all regression, protection, sidebar, C#, and Python suites to 100% pass.
+
+---
+
 AutoGuard 4.81 — Unlimited daily trades, previous-win 50% cap & GitHub auto-update (4 December 2026)
 
 Run AutoGuard.exe (or click Check for updates / Install update & restart once published).

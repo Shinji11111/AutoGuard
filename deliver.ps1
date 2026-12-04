@@ -1,4 +1,4 @@
-param([string]$ValidationReport = '', [string]$UpdateName = 'AutoGuard 4.81: Remove 2-trade daily cap, previous-win 50% cap & GitHub auto-update', [switch]$TrackerUnchanged, [switch]$RepairSharedSessions)
+param([string]$ValidationReport = '', [string]$UpdateName = 'AutoGuard 4.82: Reliability, parity, and full test-suite verification', [switch]$TrackerUnchanged, [switch]$RepairSharedSessions)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem

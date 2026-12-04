@@ -40,7 +40,7 @@ static string FileReadString(int f){return requests[index][line++];}
 static void FileClose(int f){} static bool FileDelete(string path,int flags){deleted=true;return true;}
 static void ReviewEntry(bool buy,bool recommend=false){if(!deleted)throw new Exception("Request not consumed first");reviews++;confirmPending=true;sidebarReviewKey="new-review";}
 static void CancelEntryConfirmation(){cancels++;confirmPending=false;} static void ClearBlockedEntry(){} static void UpdatePanel(){}
-static bool HandleEntryConfirmation(string name){if(!deleted)throw new Exception("Request not consumed first");confirms++;confirmPending=false;return true;}
+static bool HandleEntryConfirmation(string name,double acknowledgedLots=0){if(!deleted)throw new Exception("Request not consumed first");if(MathIsValidNumber(acknowledgedLots)&&acknowledgedLots>0&&acknowledgedLots<confirmLots)confirmLots=acknowledgedLots;confirms++;confirmPending=false;return true;}
 $code
 static void Check(bool value,string name){if(!value)throw new Exception(name);Console.WriteLine("PASS "+name);}
 static void Reset(){requests.Clear();reviews=confirms=cancels=switches=0;confirmPending=true;sidebarReviewKey="review-A";switchedSymbol="";switchedPeriod=0;broughtToTop=false;}

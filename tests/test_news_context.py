@@ -172,10 +172,11 @@ class ContextTests(unittest.TestCase):
             end=int(NOW//frame)*frame-frame
             return [dict(time=end-(79-i)*frame,close=1+i*.001,high=1+i*.001+.002,low=1+i*.001-.002) for i in range(80)]
         mt5=SimpleNamespace(symbol_info_tick=lambda s:SimpleNamespace(time=NOW,bid=1.079,ask=1.0791),TIMEFRAME_H1=3600,TIMEFRAME_H4=14400,copy_rates_from_pos=bars)
-        p=context.price_context(mt5,'EURUSD',NOW)
-        self.assertTrue(p['available'],p['error']);self.assertEqual(p['frames']['H4']['trend'],'BUY')
-        mt5.symbol_info_tick=lambda s:SimpleNamespace(time=NOW-301)
-        self.assertFalse(context.price_context(mt5,'EURUSD',NOW)['available'])
+        with patch('news_context.verified_broker_offset',return_value=0):
+            p=context.price_context(mt5,'EURUSD',NOW)
+            self.assertTrue(p['available'],p['error']);self.assertEqual(p['frames']['H4']['trend'],'BUY')
+            mt5.symbol_info_tick=lambda s:SimpleNamespace(time=NOW-301)
+            self.assertFalse(context.price_context(mt5,'EURUSD',NOW)['available'])
 
     def test_calendar_refresh_throttled_independently_and_cached(self):
         with tempfile.TemporaryDirectory() as folder, patch('news_intelligence.time.time',return_value=NOW):

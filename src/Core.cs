@@ -279,7 +279,7 @@ namespace AutoGuard
 
     static class Protection
     {
-        public const string Protocol="3", Rules="2026-12-04.1", BuildId="4.81";
+        public const string Protocol="3", Rules="2026-12-04.1", BuildId="4.82";
         internal static string VerifyReport(Dictionary<string,string> report,string data,string login,string server)
         {
             string value;

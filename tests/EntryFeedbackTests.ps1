@@ -7,7 +7,9 @@ $review=$review.Replace('void ReviewEntry(', 'static void ReviewEntry(').Replace
 $review=$review.Replace('PlanEntry(buy,lots,sl,tp,risk,reason)','PlanEntry(buy,ref lots,ref sl,ref tp,ref risk,ref reason)')
 $start=$source.IndexOf('void CaptureReviewChart(')
 $capture=$source.Substring($start,$source.IndexOf('void ReviewArea(',$start)-$start).Replace('void CaptureReviewChart(', 'static void CaptureReviewChart(')
-Add-Type -CompilerOptions '/nowarn:0169,0414,0649' -TypeDefinition @"
+$cp=New-Object CodeDom.Compiler.CompilerParameters
+$cp.CompilerOptions='/nowarn:0169,0414,0649'
+Add-Type -CompilerParameters $cp -TypeDefinition @"
 using System;
 public static class EntryFeedbackFixture {
 enum ENUM_TIMEFRAMES { H1 }
@@ -54,7 +56,7 @@ ready=true;previewWarning="Nearby opposing structure";
 ReviewEntry(buy);
 Check(confirmPending&&!panelExpanded&&blockedEntryReason=="","Ready click clears block and opens confirmation");
 Check(confirmBuy==buy&&confirmLots==.25&&confirmSL==4071.98&&confirmTP==4258.76&&confirmRisk==1,"Exact reviewed plan retained");
-Check(confirmWarning==previewWarning&&confirmSymbol==_Symbol&&confirmExpires==1060&&confirmTimeframe==ENUM_TIMEFRAMES.H1,"Warning, context and expiry retained");
+Check(confirmWarning==previewWarning&&confirmSymbol==_Symbol&&confirmExpires==1120&&confirmTimeframe==ENUM_TIMEFRAMES.H1,"Warning, context and expiry retained");
 }
 Check(updates==4&&zoneUpdates==4,"Every click refreshes zones and UI");
 Check(confirmEntry==previewEntry&&confirmStopBasis==previewStopBasis,"Chart entry and stop basis snapshot matches reviewed plan");

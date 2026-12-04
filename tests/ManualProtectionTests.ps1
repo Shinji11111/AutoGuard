@@ -7,7 +7,7 @@ function Body($source,$start,$end) { $a=$source.IndexOf($start); $source.Substri
 $sidebar=Get-Content -LiteralPath (Join-Path $root 'src\ea\Sidebar.mqh') -Raw
 $methods=$risk+(Body $ea 'bool PlanEntry(' '#include "Readiness.mqh"')+(Body $ea 'bool ValidLevels(' 'bool Modify(')+(Body $sidebar 'string SidebarActualRisk(' 'void PublishSidebar(')
 $confirm=Get-Content -LiteralPath (Join-Path $root 'src\ea\ManualConfirm.mqh') -Raw
-$methods+=(Body $confirm 'void RefreshPendingReview(' 'void ReviewEntry(').Replace('void RefreshPendingReview(', 'static void RefreshPendingReview(').Replace('Readiness(confirmBuy,lots,sl,tp,risk,reason)','Readiness(confirmBuy,ref lots,ref sl,ref tp,ref risk,ref reason)')
+$methods+=(Body $confirm 'string ReviewWarningContract(' 'void ReviewEntry(').Replace('void RefreshOpenReview(', 'static void RefreshOpenReview(').Replace('const string warning,const double risk','string warning,double risk').Replace('EntryCostPerLot(costBasis)','EntryCostPerLot(ref costBasis)').Replace('Readiness(confirmBuy,lots,sl,tp,risk,reason)','Readiness(confirmBuy,ref lots,ref sl,ref tp,ref risk,ref reason)')
 $methods=[regex]::Replace($methods,'(double|string) &(\w+)','ref $1 $2')
 $methods=[regex]::Replace($methods,'(?m)^(bool|double|string) (\w+)\(','static $1 $2(')
 $methods=$methods.Replace('MqlTick tick;','MqlTick tick=new MqlTick();').Replace('double atrValues[];','double[] atrValues=new double[0];').Replace('ArraySize(planZones)','planZones.Length')
@@ -42,7 +42,7 @@ const string _Symbol="TEST"; static int _Digits=2; const double _Point=.01;
 public static int InpRiskRegime=NORMAL,zoneATRHandle=1,InpMaxQuoteAgeSeconds=30;
 public static double InpRewardRisk=2,InpMaxSpreadPoints=30,InpMaxSpreadStopPercent=20;
 static double manualBuySL=96,manualSellSL=104,manualRiskPercent=1;
-static bool zonesReady=true; static double previewR,previewSpreadPercent; static string previewStopBasis,previewWarning; static double previewEntry,previewQuoteOffset;
+static bool zonesReady=true,zoneHistorySynced=true; static double previewR,previewSpreadPercent; static string previewStopBasis,previewWarning; static double previewEntry,previewQuoteOffset;
 static double previewRecommendedSL;static string previewRecommendationReason;
 static PlanZone[] planZones={new PlanZone(97,98,true),new PlanZone(111.2,112,false)};
 static double bid=100,ask=100,atr=1,tickSize=.01,tickValue=1,balance=10000,freeMargin=10000,gap=0;
@@ -71,7 +71,7 @@ static int ChartPeriod(int c){return 0;}static long TimeLocal(){return 1000;}
 static bool confirmPending=true,confirmBuy=true,confirmValid,entryAllowed=true;
 static long confirmExpires=1060;
 static double confirmLots,confirmSL=96,confirmTP,confirmRisk,confirmEntry;
-static string confirmMarketState="",confirmSymbol=_Symbol,confirmPlanReason="",sidebarReviewKey="old",copyGroup="";
+static string confirmMarketState="",confirmWarning="",confirmSymbol=_Symbol,confirmPlanReason="",sidebarReviewKey="old",copyGroup="";
 static int copyPrepares;
 static bool Readiness(bool b,ref double lots,ref double sl,ref double tp,ref double risk,ref string reason){bool plan=PlanEntry(b,ref lots,ref sl,ref tp,ref risk,ref reason);return plan&&entryAllowed;}
 static void CaptureReviewChart(){confirmEntry=previewEntry;}
@@ -84,7 +84,7 @@ public static void Run(){
 double lots=0,sl=0,tp=0,pct=0;string reason="";
 double cash=0,screenshotLoss=0;
 guardWinBudget=7.85;balance=5015.70;bid=4114.99;ask=4115.14;manualSellSL=4127.75;
-Check(PlanEntry(false,ref lots,ref sl,ref tp,ref pct,ref reason)&&lots==.01&&sl==4127.75&&previewWarning.Contains("full net win"),"Review permits minimum-lot 12.76 risk, preserves chosen stop and explains full-win ceiling");
+Check(PlanEntry(false,ref lots,ref sl,ref tp,ref pct,ref reason)&&lots==.01&&sl==4127.75&&previewWarning.Contains("full previous net win"),"Review permits minimum-lot 12.76 risk, preserves chosen stop and explains full-win ceiling");
 manualSellSL=4131;
 Check(!PlanEntry(false,ref lots,ref sl,ref tp,ref pct,ref reason)&&lots==0,"Review blocks broker minimum above first net win");
 guardWinBudget=0;bid=ask=100;manualSellSL=104;
@@ -100,36 +100,39 @@ Check(actual=="0.7505"&&Math.Abs(cash-38.26)<1e-8,"Actual rounded gold risk repo
 Check(SidebarActualRisk(false,lots,4147.65,4166.78,false,ref cash)==""&&cash==0,"Invalid or stale draft never publishes a calculated risk");
 profitAvailable=false;
 Check(SidebarActualRisk(false,lots,4147.65,4166.78,true,ref cash)=="","Unavailable broker profit never falls back to the selected cap as actual risk");
-profitAvailable=true;balance=4984.31;bid=ask=4143.49;manualBuySL=4081.90;
-RefreshPendingReview();
+profitAvailable=true;balance=4984.31;bid=ask=4143.49;manualBuySL=4081.90;confirmSL=4081.90;
+RefreshOpenReview();
 Check(!confirmValid&&confirmLots==0&&confirmEntry==4143.49&&confirmPlanReason.Contains("minimum 0.01000000 lot risks 61.59"),"Screenshot draft reports minimum-lot cash risk above budget while entry follows quote");
-bid=ask=4130;RefreshPendingReview();
+bid=ask=4130;RefreshOpenReview();
 Check(confirmValid&&confirmEntry==4130&&confirmSL==4081.90&&confirmLots==.01&&confirmTP==4226.20,"Invalid zero-lot gold draft becomes tradable automatically when live entry crosses sizing threshold");
-bid=ask=4144;RefreshPendingReview();
+bid=ask=4144;RefreshOpenReview();
 Check(!confirmValid&&confirmEntry==4144&&confirmLots==0&&confirmSL==4081.90,"Invalid gold draft continues following the market after losing affordability");
-balance=10000;bid=ask=100;manualBuySL=96;confirmMarketState="";copyGroup="";copyPrepares=0;
-guardWinBudget=50;RefreshPendingReview();
+balance=10000;bid=ask=100;manualBuySL=96;confirmSL=96;confirmWarning="";confirmMarketState="";copyGroup="";copyPrepares=0;
+guardWinBudget=50;RefreshOpenReview();
 Check(confirmValid&&confirmLots==.12&&confirmSL==96&&confirmTP==108,"Review sizes against half-win budget with exact stop and fixed 2R");
 guardWinBudget=0;
 
-RefreshPendingReview();
+RefreshOpenReview();
 Check(confirmValid&&confirmLots==.25&&confirmTP==108&&confirmSL==96&&sidebarReviewKey=="","Live draft initializes from actual EA broker sizing and invalidates previous acknowledgement");
-sidebarReviewKey="acknowledged";RefreshPendingReview();
-Check(sidebarReviewKey=="acknowledged"&&copyPrepares==1,"Unchanged quote retains acknowledgement and linked review group");
-bid=ask=102;RefreshPendingReview();
-Check(confirmEntry==102&&confirmLots==.16&&confirmTP==114&&confirmSL==96&&sidebarReviewKey=="","Moving BUY quote increases distance and reduces live draft lots while exact SL stays fixed");
-bid=ask=99;RefreshPendingReview();
+sidebarReviewKey="acknowledged";RefreshOpenReview();
+Check(sidebarReviewKey=="acknowledged"&&copyPrepares==0,"Unchanged quote retains acknowledgement without restarting copy review");
+bid=ask=102;RefreshOpenReview();
+Check(confirmEntry==102&&confirmLots==.16&&confirmTP==114&&confirmSL==96&&sidebarReviewKey=="acknowledged","Moving BUY quote increases distance and reduces live draft lots while exact SL and acknowledgement stay fixed");
+costReserve=5;RefreshOpenReview();
+Check(sidebarReviewKey=="","Cost-contract change invalidates previous acknowledgement");
+costReserve=0;RefreshOpenReview();
+bid=ask=99;RefreshOpenReview();
 Check(confirmEntry==99&&confirmLots==.33&&confirmTP==105&&confirmSL==96,"Moving BUY quote nearer stop increases draft lots instead of retaining an old small volume");
-confirmBuy=false;bid=ask=101;RefreshPendingReview();
+confirmBuy=false;confirmSL=104;bid=ask=101;RefreshOpenReview();
 Check(confirmLots==.33&&confirmSL==104&&confirmTP==95,"SELL live draft resizes and recalculates 2R with fixed chosen SL");
-bid=ask=98;RefreshPendingReview();
+bid=ask=98;RefreshOpenReview();
 Check(confirmLots==.16&&confirmSL==104&&confirmTP==86,"SELL adverse quote reduces draft volume without moving stop");
-quoteTime=900;RefreshPendingReview();
+quoteTime=900;RefreshOpenReview();
 Check(!confirmValid&&confirmLots==0&&confirmSL==104,"Stale feed disables dynamic draft and retains exact stop");
-quoteTime=1000;RefreshPendingReview();Check(confirmValid&&confirmLots==.16,"Fresh feed recovers dynamic draft without reseeding SL");
-confirmPending=false;bid=ask=103;double savedLots=confirmLots;RefreshPendingReview();
+quoteTime=1000;RefreshOpenReview();Check(confirmValid&&confirmLots==.16,"Fresh feed recovers dynamic draft without reseeding SL");
+confirmPending=false;bid=ask=103;double savedLots=confirmLots;RefreshOpenReview();
 Check(confirmLots==savedLots&&confirmSL==104,"Submitted or cancelled draft cannot be resized by quote refresh");
-confirmPending=true;confirmExpires=999;RefreshPendingReview();Check(confirmLots==savedLots,"Dynamic refresh does not extend expired review");
+confirmPending=true;confirmExpires=999;RefreshOpenReview();Check(confirmExpires==999,"Dynamic refresh does not extend expired review");
 confirmExpires=1060;confirmBuy=true;bid=ask=100;
 reportedTime=1001;quoteTime=1001;
 Check(PlanEntry(true,ref lots,ref sl,ref tp,ref pct,ref reason)&&previewRecommendedSL>0&&lots>0&&tp==108,"Incoming broker tick ahead of estimated clock retains recommendation, lots and 2R target");
@@ -238,7 +241,7 @@ Console.WriteLine(checks+" live EA risk checks passed");
 }
 }
 "@
-Add-Type -TypeDefinition $code
+Add-Type -IgnoreWarnings -TypeDefinition $code
 $oldOut=[Console]::Out
 $capture=New-Object IO.StringWriter
 try { [Console]::SetOut($capture); [RiskFixture]::Run() }
@@ -250,6 +253,9 @@ Write-Output 'PASS no automatic entry in OnTick or OnTimer'
 $entry=Body $ea 'void ExecuteConfirmedEntry(' 'int panelWindow=-1'
 if ($entry -notmatch 'BrokerSizedVolume\(buy,entry,sl' -or $entry -match 'Readiness\(') { throw 'Fixed levels/final quote risk recheck missing' }
 Write-Output 'PASS final submission quote risk recheck'
+$panel=Body $ea 'void UpdatePanel(' 'void DrawPlanZones('
+if($panel -notmatch 'TimeLocal\(\)>confirmExpires[\s\S]*?CancelEntryConfirmation\(\);[\s\S]*?RefreshOpenReview\(\)') { throw 'UpdatePanel must cancel expired review before refreshing open review' }
+Write-Output 'PASS UpdatePanel cancels expired review before RefreshOpenReview'
 
 
 

@@ -45,7 +45,7 @@ static int FileSize(int f){return files.ContainsKey(claimFile)?files[claimFile].
 static int FileWriteString(int f,string value){files[claimFile]=value;return value.Length;}
 static void FileFlush(int f){} static void FileClose(int f){claimLocked=false;}
 const int INVALID_HANDLE=-1,FILE_COMMON=1,POSITION_VOLUME=1,POSITION_TP=2,POSITION_SL=3,POSITION_IDENTIFIER=4,POSITION_SYMBOL=5,POSITION_TYPE=6,POSITION_TYPE_BUY=0,POSITION_MAGIC=7;
-const int SYMBOL_VOLUME_STEP=1,SYMBOL_VOLUME_MIN=2,SYMBOL_TRADE_TICK_SIZE=3,SYMBOL_FILLING_MODE=4,SYMBOL_FILLING_FOK=1,ORDER_FILLING_FOK=1,ORDER_FILLING_IOC=2;
+const int SYMBOL_VOLUME_STEP=1,SYMBOL_VOLUME_MIN=2,SYMBOL_TRADE_TICK_SIZE=3,SYMBOL_FILLING_MODE=4,SYMBOL_FILLING_FOK=1,SYMBOL_FILLING_IOC=2,SYMBOL_TRADE_EXEMODE=5,SYMBOL_TRADE_EXECUTION_MARKET=2,ORDER_FILLING_FOK=1,ORDER_FILLING_IOC=2,ORDER_FILLING_RETURN=3;
 const int TRADE_ACTION_DEAL=1,ORDER_TYPE_SELL=1,ORDER_TYPE_BUY=0,TRADE_RETCODE_DONE=1,TRADE_RETCODE_DONE_PARTIAL=2,TRADE_RETCODE_NO_CHANGES=3;
 static string copyId="B",copyGroup="",copyMembers="",copyMessage="",copyReviewBase="",confirmWarning="",_Symbol="EURUSD",panelMessage="";
 static string copyLogin="123456",copyServer="Demo",copySendingGroup="",copySendingSource="";
@@ -114,9 +114,10 @@ static bool AcquireProtectionLease(ref double lease){lease=1;return true;} stati
 static bool PositionTargetAllowed(UInt64 t,double target){return target>=110&&PriceIsOnTick(target,.01);}
 static bool ValidLevels(string s,bool b,double stop,double target){return target>100;}
 static bool MathIsValidNumber(double d){return !double.IsNaN(d)&&!double.IsInfinity(d);}
-struct MqlTick {public long time;public double bid,ask;} struct MqlTradeRequest {public int action,type,type_filling,deviation;public UInt64 position,magic;public string symbol;public double volume,price;} struct MqlTradeResult {public int retcode;}
+static double NormalizeDouble(double v,int d){return Math.Round(v,d);}
+struct MqlTick {public long time;public double bid,ask;} struct MqlTradeRequest {public int action,type,type_filling,deviation;public UInt64 position,magic;public string symbol;public double volume,price;} struct MqlTradeResult {public int retcode;public string comment;}
 static bool SymbolInfoTick(string s,ref MqlTick t){t.time=now;t.bid=110;t.ask=110.01;return true;}
-static bool OrderSend(MqlTradeRequest r,ref MqlTradeResult result){partialSends++;if(!brokerOK)return false;volume-=partialFill?r.volume/2:r.volume;result.retcode=partialFill?2:1;return true;}
+static bool OrderSend(MqlTradeRequest r,ref MqlTradeResult result){result.comment="";partialSends++;if(!brokerOK)return false;volume-=partialFill?r.volume/2:r.volume;result.retcode=partialFill?2:1;return true;}
 class Trade {public void SetTypeFillingBySymbol(string symbol){} public int ResultRetcode(){return partialFill?2:1;} public string ResultRetcodeDescription(){return "simulated broker";} public bool PositionModify(UInt64 t,double stop,double target){changes++;if(!brokerOK)return false;sl=stop;tp=target;return true;} public bool PositionClose(UInt64 t){closes++;if(!brokerOK)return false;volume=partialFill?volume/2:0;return true;}}
 static Trade trade=new Trade();
 $code

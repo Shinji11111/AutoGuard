@@ -10,7 +10,7 @@ import tracker
 
 class StorageTests(unittest.TestCase):
     def test_identical_risk_poll_is_clean_but_changed_plan_is_saved(self):
-        position = SimpleNamespace(type=0, identifier=12, sl=0, tp=0)
+        position = SimpleNamespace(type=0, identifier=12, price_open=100.0, sl=0, tp=0)
         mt5 = SimpleNamespace(terminal_info=lambda: SimpleNamespace(data_path='test'))
         risk = {}
         with patch.object(tracker, 'mt5', mt5), patch.object(tracker.journal, 'read_ea',

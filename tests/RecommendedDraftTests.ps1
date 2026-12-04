@@ -26,7 +26,7 @@ static void Check(bool value,string message){if(!value)throw new Exception(messa
 public static void Run(){
 ReviewEntry(true,true);Check(confirmPending&&confirmValid&&confirmSL==95&&confirmTP==110&&manualSellSL==110,"BUY click opens recommended editable draft and fixed 2R");
 sidebarDraftKey="stable-draft";sidebarReviewKey="old-ack";confirmExpires=140;int cancelled=cancellations;
-manualBuySL=97;ReviewEntry(true);Check(confirmSL==97&&confirmTP==106&&cancellations==cancelled&&sidebarDraftKey=="stable-draft"&&sidebarReviewKey==""&&confirmMarketState==""&&confirmExpires==140,"SL edit retains draft identity, chart objects and expiry while clearing old acknowledgement");
+manualBuySL=97;ReviewEntry(true);Check(confirmSL==97&&confirmTP==106&&cancellations==cancelled&&sidebarDraftKey=="stable-draft"&&sidebarReviewKey==""&&confirmMarketState==""&&confirmExpires==220,"SL edit retains draft identity and chart objects, extends expiry and clears old acknowledgement");
 previewRecommendedSL=105;ReviewEntry(false,true);Check(confirmBuy==false&&confirmSL==105&&confirmTP==90,"SELL click seeds its directional recommendation");
 ready=false;int before=prepared;ReviewEntry(false);Check(confirmPending&&!confirmValid&&confirmLots==0&&confirmPlanReason=="POSITION_TOO_SMALL"&&prepared==before,"Invalid sizing keeps editor open and cannot prepare linked entry");
 previewRecommendedSL=0;ReviewEntry(true,true);Check(confirmPending&&!confirmValid&&confirmSL==0,"Missing recommendation opens empty editable draft without inventing a stop");

@@ -142,7 +142,8 @@ class AdvisorTests(unittest.TestCase):
         mt5 = SimpleNamespace(symbol_info_tick=lambda _:SimpleNamespace(time=NOW,bid=1,ask=1.001),
             TIMEFRAME_H1=3600,TIMEFRAME_H4=14400,copy_rates_from_pos=lambda *args:
                 [dict(time=NOW-3600,low=1,high=1.1,close=1.05)]*80)
-        r = news_context.price_context(mt5,'EURUSD',NOW)
+        with patch('news_context.verified_broker_offset',return_value=0):
+            r = news_context.price_context(mt5,'EURUSD',NOW)
         self.assertFalse(r['available'])
         self.assertIn('Duplicate',r['error'])
 

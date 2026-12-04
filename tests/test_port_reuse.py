@@ -74,10 +74,10 @@ class PortReuseTests(unittest.TestCase):
         self.assertTrue(getattr(err1.fp, 'closed_flag', False))
 
         err2 = urllib.error.HTTPError('https://economic-calendar.tradingview.com/events', 429, 'Limit', {}, TrackedStream(b'limit'))
-        with patch('tradingview_calendar.urllib.request.urlopen', side_effect=err2):
-            _, items, msg = tradingview_calendar.fetch(1791201600)
-        self.assertEqual(items, [])
-        self.assertIn('429', msg)
+        with patch('news_transport.urllib.request.urlopen', side_effect=err2):
+            with self.assertRaises(urllib.error.HTTPError) as ctx:
+                tradingview_calendar.fetch(1791201600)
+        self.assertEqual(ctx.exception.code, 429)
         self.assertTrue(getattr(err2.fp, 'closed_flag', False))
 
         err3 = urllib.error.HTTPError('https://script.google.com/macros/s/test/exec', 500, 'Err', {}, TrackedStream(b'err'))

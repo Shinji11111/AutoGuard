@@ -36,6 +36,7 @@ static string FileReadString(int f){return lease;}
 static void FileClose(int f){}
 static void FlushLabControl(){if(!transportFailed)labPendingControl="";}
 static void LabAck(string run,long revision,string status){acks++;}
+static void CleanupLabSymbol(string symbol,long closedChart=0){}
 static bool ObjectGetInteger(long chart,string name,int property){return stopPressed&&name=="AGReplay_Stop";}
 static void ObjectSetInteger(long chart,string name,int property,bool value){stopPressed=false;}
 static int MathMin(int a,int b){return Math.Min(a,b);}

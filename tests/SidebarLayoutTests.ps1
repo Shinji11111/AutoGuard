@@ -256,15 +256,18 @@ try {
         $params=$type.GetProperty('CreateParams',$flags).GetValue($form,$null)
         Check (($params.ExStyle -band 0x02000000) -eq 0) 'Embedded sidebar avoids cross-process native chrome compositing'
         $hostMenuHandle=$type.GetMethod('GetMenu',$nativeFlags).Invoke($null,@($hostForm.Handle))
-        $send=$type.GetMethod('SendMessage',$nativeFlags)
+        $send=$type.GetMethod('SendMessageTimeout',$nativeFlags)
         $rectMemory=[Runtime.InteropServices.Marshal]::AllocHGlobal(16)
         try {
             [Runtime.InteropServices.Marshal]::Copy([int[]]@(0,0,350,500),0,$rectMemory,4)
-            $send.Invoke($null,@($form.Handle,[uint32]0x0083,[IntPtr]::Zero,$rectMemory)) | Out-Null
+            $sendArgs=[object[]]@($form.Handle,[uint32]0x0083,[IntPtr]::Zero,$rectMemory,[uint32]0,[uint32]200,[IntPtr]::Zero)
+            $send.Invoke($null,$sendArgs) | Out-Null
             $clientRect=New-Object int[] 4
             [Runtime.InteropServices.Marshal]::Copy($rectMemory,$clientRect,0,4)
             Check (($clientRect -join ',') -eq '0,0,350,500') 'Native non-client calculation cannot reserve a duplicate menu row'
-            $paintResult=$send.Invoke($null,@($form.Handle,[uint32]0x0085,[IntPtr]1,[IntPtr]::Zero))
+            $paintArgs=[object[]]@($form.Handle,[uint32]0x0085,[IntPtr]1,[IntPtr]::Zero,[uint32]0,[uint32]200,[IntPtr]::Zero)
+            $send.Invoke($null,$paintArgs) | Out-Null
+            $paintResult=$paintArgs[6]
             Check ($paintResult -eq [IntPtr]::Zero) 'Embedded panel consumes native menu/frame painting'
         } finally {[Runtime.InteropServices.Marshal]::FreeHGlobal($rectMemory)}
         Check ($type.GetMethod('GetMenu',$nativeFlags).Invoke($null,@($hostForm.Handle)) -eq $hostMenuHandle -and $hostMenuHandle -ne [IntPtr]::Zero) 'MT5 host menu remains intact after sidebar chrome messages'

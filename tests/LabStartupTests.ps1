@@ -3,7 +3,7 @@ $root=Split-Path -Parent $PSScriptRoot
 $source=Get-Content -LiteralPath (Join-Path $root 'src/ea/LabReplay.mqh') -Raw
 $code=$source.Substring($source.IndexOf('bool IsLabDisplay('),$source.IndexOf('bool CloseLabReplay()')-$source.IndexOf('bool IsLabDisplay('))
 $code=$code.Replace('(bool)SymbolInfoInteger(symbol,SYMBOL_CUSTOM)','(SymbolInfoInteger(symbol,SYMBOL_CUSTOM)!=0)').Replace('(bool)ChartGetInteger(chart,CHART_BRING_TO_TOP)','(ChartGetInteger(chart,CHART_BRING_TO_TOP)!=0)')
-$code=$code.Replace('static ulong last=0;','').Replace('string owner[];','string[] owner=new string[0];').Replace("'\t',owner)","'\t',out owner)")
+$code=$code.Replace('static ulong last=0;','').Replace('const string ','string ').Replace('string owner[];','string[] owner=new string[0];').Replace("'\t',owner)","'\t',out owner)")
 $code=[regex]::Replace($code,'ArrayResize\((labObserved\w+),','Array.Resize(ref $1,')
 $code=[regex]::Replace($code,'(?m)^(bool|void) ','static $1 ')
 Add-Type -TypeDefinition @"
@@ -45,6 +45,8 @@ static int StringSplit(string s,char sep,out string[] parts){parts=s.Split(sep);
 static int FileOpen(string p,int flags,int delimiter,int encoding){return lease==null?INVALID_HANDLE:1;}
 static string FileReadString(int f){return lease;}
 static void FileClose(int f){}
+static void SymbolSelect(string symbol,bool select){}
+static void CustomSymbolDelete(string symbol){}
 $code
 static void Reset(){charts.Clear();broker.Clear();charts[1]="EURUSD";charts[2]="AGLAB_"+run.Substring(0,20);charts[3]="XAUUSD";broker.Add("EURUSD");broker.Add("XAUUSD");labChart=0;selected=2;closed=raised=0;clock=100;last=0;lease=null;owner="";rejectClose=false;labObservedCharts=new long[0];labObservedLeases=new string[0];labObservedAt=new ulong[0];}
 static void Check(bool v,string m){if(!v)throw new Exception(m);}
